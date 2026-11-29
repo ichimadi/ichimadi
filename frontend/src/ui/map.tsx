@@ -1,5 +1,5 @@
 // 지도 (dev, 발표용 확장): 내 위치 + 가게. 제휴업체는 금테 상황 낙관 핀 + 「特典」, 일반 가게는 작은 점.
-// 가게를 누르면 아래 시트. 제휴업체는 쿠폰(그 상황 한마디가 통하면 열림 → 점원에게 보이는 한국어 화면), 일반 가게는 한마디만.
+// 가게 핀을 누르면 그 상황 한마디판(福袋 탭에서 상황을 누른 것과 같다). 아래 특전 띠를 누르면 시트. 제휴업체는 쿠폰(그 상황 한마디가 통하면 열림 → 점원에게 보이는 한국어 화면), 일반 가게는 한마디만.
 // 지도 아래에는 특전 있는 가게 띠. 누르면 그 가게로 지도가 옮겨 가고 시트가 열린다.
 // 아래 탭(#21)의 マップ 칸. 지도는 Leaflet + OSM 타일 (키 없음). 흑백 + 반투명으로 눌러 테마 배경색이 비치게 한다. 가게는 core/places.ts에 적어 둔 시연용 몇 곳.
 import { useEffect, useRef, useState } from 'react'
@@ -49,6 +49,9 @@ export function MapScreen({
   const pins = useRef(new Map<string, HTMLElement>())
   const [where, setWhere] = useState<Where>(() => ('geolocation' in navigator ? { kind: 'locating' } : { kind: 'unknown' }))
   const [picked, setPicked] = useState<Shop | null>(null)
+  // 핀은 처음 한 번만 만들므로 최신 onOpen을 ref로 읽는다
+  const openSet = useRef(onOpen)
+  openSet.current = onOpen
 
   // 지도와 가게 핀. 핀 안의 그림은 React로 그린다 (상황 낙관 재사용)
   useEffect(() => {
@@ -61,7 +64,8 @@ export function MapScreen({
       const size = partner ? 52 : 14
       const icon = L.divIcon({ className: partner ? 'pin pin-partner' : 'pin pin-shop', iconSize: [size, size], html: '' })
       const marker = L.marker([shop.lat, shop.lng], { icon, title: shop.name, keyboard: true, zIndexOffset: partner ? 1000 : 0 }).addTo(m)
-      marker.on('click', () => setPicked(shop))
+      // 가게 핀을 누르면 福袋 탭에서 그 상황(観光·カフェ…)을 누른 것과 같은 상황 한마디판으로
+      marker.on('click', () => openSet.current(shop.set))
       const el = marker.getElement()
       if (el) {
         el.setAttribute('aria-label', `${shop.name} ${partner ? JA.map.partner : JA.map.shop}`)
