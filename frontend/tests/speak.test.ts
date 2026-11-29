@@ -3,9 +3,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { canSpeak, speakKorean } from '../src/core/speak.ts'
 
-function fakeEnv(voices: { lang: string; name: string }[] = []) {
+function fakeEnv(voices: { lang: string; name: string }[] = [], state = { speaking: false, pending: false }) {
   const spoken: any[] = []
-  let cancelled = 0
+  const calls: string[] = []
   class Utterance {
     lang = ''
     rate = 1
@@ -17,11 +17,18 @@ function fakeEnv(voices: { lang: string; name: string }[] = []) {
   }
   return {
     spoken,
-    get cancelled() {
-      return cancelled
-    },
+    calls,
     env: {
-      speechSynthesis: { speak: (u: unknown) => spoken.push(u), cancel: () => void cancelled++, getVoices: () => voices },
+      speechSynthesis: {
+        ...state,
+        speak: (u: unknown) => {
+          calls.push('speak')
+          spoken.push(u)
+        },
+        cancel: () => void calls.push('cancel'),
+        resume: () => void calls.push('resume'),
+        getVoices: () => voices,
+      },
       SpeechSynthesisUtterance: Utterance,
     },
   }
@@ -31,7 +38,7 @@ test('엔진이 없으면 지원 안 함, 읽지 않음', () => {
   assert.equal(canSpeak({}), false)
   assert.equal(speakKorean('안녕하세요', {}), false)
 })
-test('ko-KR, 속도 0.7로 읽고, 앞에 읽던 것은 멈춘다', () => {
+test('ko-KR, 속도 0.7로 읽는다', () => {
   const f = fakeEnv()
   assert.equal(canSpeak(f.env), true)
   assert.equal(speakKorean('어떤 앱인가요?', f.env), true)
@@ -39,7 +46,21 @@ test('ko-KR, 속도 0.7로 읽고, 앞에 읽던 것은 멈춘다', () => {
   assert.equal(f.spoken[0].text, '어떤 앱인가요?')
   assert.equal(f.spoken[0].lang, 'ko-KR')
   assert.equal(f.spoken[0].rate, 0.7)
-  assert.equal(f.cancelled, 1)
+})
+test('읽는 중이 아니면 cancel하지 않는다 (iOS: cancel 직후 speak 누락)', () => {
+  const f = fakeEnv()
+  speakKorean('감사합니다', f.env)
+  assert.deepEqual(f.calls, ['speak', 'resume'])
+})
+test('읽는 중이거나 대기 중이면 앞의 것을 멈추고 읽는다', () => {
+  for (const state of [
+    { speaking: true, pending: false },
+    { speaking: false, pending: true },
+  ]) {
+    const f = fakeEnv([], state)
+    speakKorean('감사합니다', f.env)
+    assert.deepEqual(f.calls, ['cancel', 'speak', 'resume'])
+  }
 })
 test('한국어 목소리가 있으면 그 목소리를 고른다', () => {
   const ko = { lang: 'ko-KR', name: 'Yuna' }

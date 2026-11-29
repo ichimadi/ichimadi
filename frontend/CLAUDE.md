@@ -18,7 +18,7 @@
 - 에러 응답은 `{code, message_ja}` 형식이다. `message_ja`를 그대로 보여 준다.
 - 기준 브라우저는 iOS Safari와 Android Chrome이다. 모바일 세로 화면 우선.
 - `prefers-reduced-motion`이면 복주머니·도장 애니메이션을 생략한다.
-- TTS: `speechSynthesis`, `lang='ko-KR'`, `rate=0.7`. 지원하지 않으면 듣기 버튼을 숨긴다. iOS는 사용자 탭 안에서 호출해야 소리가 난다.
+- TTS: `speechSynthesis`, `lang='ko-KR'`, `rate=0.7`. 지원하지 않으면 듣기 버튼을 숨긴다. iOS는 사용자 탭 안에서 호출해야 소리가 난다(`setTimeout`으로 미루지 않는다). iOS Safari는 `cancel()` 바로 뒤의 `speak()`를 빠뜨릴 때가 있어서, 읽는 중일 때만 `cancel()`하고 `speak()` 뒤에 `resume()`을 부른다. iPhone이 무음 모드면 소리가 나지 않는다.
 - 도장: "알아들었어요"를 누르면 서버를 기다리지 않고 도장 화면으로 간다(낙관적 UI). 저장은 `src/api/stampOutbox.ts`가 뒤에서 한다: 계정별 큐(`ichimadi:<계정>:pendingStamps`)에 넣고 하나씩 보내며, 통신 실패·시간 초과·5xx·401이면 남겨 두었다가 온라인이 될 때, 같은 계정으로 들어올 때, 남은 동안 30초마다 다시 보낸다. 404(없는 한마디)만 버리고 서버 문구를 보인다.
 - QR 자동 로그인: `#login=<id>.<password>` 해시를 읽어 로그인한 뒤 `history.replaceState`로 해시를 지운다.
 - 게스트 로그인(ADR-007): 해시도 저장된 로그인도 없이 열면 `Store.loginAsGuest()`(`POST /api/auth/guest`)로 계정을 받아 바로 들어간다. 서버가 막아 두었으면(403·상한 503) 로그인 화면으로 간다. 오프라인 시연 모드에는 없다. 들어가는 순서는 `core/session.ts`의 `startMode`(QR 카드 > 저장된 로그인 > 게스트 > 로그인 화면).
