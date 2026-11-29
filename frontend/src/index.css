@@ -748,10 +748,22 @@ ol {
   min-height: 44px;
   border: 0;
   background: none;
-  padding: 10px 6px;
-  font-size: 0.9rem;
-  font-weight: 700;
+  min-width: 64px;
+  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--muted);
+}
+
+.tab svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .tab.is-on {
@@ -1026,6 +1038,24 @@ ol {
   color: var(--hanji-ink);
   padding: 6px 16px;
   font-weight: 700;
+  transition: transform 0.1s, background-color 0.15s, color 0.15s;
+}
+
+/* 누르는 순간 눌림, 읽는 동안 채움 + 숨쉬기 */
+.speak:active {
+  transform: scale(0.95);
+}
+
+.speak.is-on {
+  background: var(--hanji-ink);
+  color: var(--hanji);
+  animation: speak-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes speak-pulse {
+  50% {
+    box-shadow: 0 0 0 6px rgba(47, 39, 34, 0.15);
+  }
 }
 
 .reply-ko {
@@ -1104,6 +1134,23 @@ ol {
 .partner-ok:active {
   transform: translateY(3px);
   box-shadow: 0 3px 0 var(--btn-deep);
+}
+
+/* 상대방 버튼: 한국어 아래 작은 일본어 뜻 (내가 무엇을 받는지 알 수 있게) */
+.partner-ok,
+.partner-again {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.partner-ja {
+  font-family: var(--f-ja);
+  font-size: 0.85rem;
+  font-weight: 700;
+  opacity: 0.75;
 }
 
 .partner-again {
@@ -1519,10 +1566,6 @@ ol {
 }
 
 /* P4 맞춤 한마디: 한마디판의 진입 버튼, 진단 3문항, 결과 카드 (DESIGN.md §6) */
-.recommend-open {
-  margin-top: 4px;
-}
-
 .question {
   display: grid;
   gap: 8px;
@@ -1693,12 +1736,27 @@ ol {
   width: 36px;
 }
 
-/* 카드: 「n人に通じました」 (P2 통계) */
-.heard {
-  align-self: flex-start;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--accent);
+/* 한마디판 창 위쪽: 「n人に通じました」 (P2 통계) */
+/* 띠가 있는 창은 낙관·복주머니를 띠 아래로 내린다 */
+.win:has(.win-heard) {
+  padding-top: 30px;
+}
+
+.win-heard {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  white-space: nowrap;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--red);
+  color: var(--seal-cream);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
 /* 상황 도장첩 표지: 라벨 옆 큰 상황 낙관 */
@@ -1716,50 +1774,6 @@ ol {
 /* 책장도 탭이 화면 맨 아래에 붙게 (board와 같다) */
 .shelf-page {
   padding-bottom: 0;
-}
-
-/* マップ 탭: 나무 틀 안의 지도 칸. 안쪽(.map-slot)은 지도 담당이 바꾼다 */
-.map-frame {
-  flex-grow: 1;
-  min-height: 0;
-  margin-bottom: 8px;
-  padding: 6px;
-  display: flex;
-  background: var(--wall);
-  border: 6px solid var(--wood);
-  border-radius: 4px;
-}
-
-.map-slot {
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  text-align: center;
-  background: var(--hanji);
-  color: var(--hanji-muted);
-  border: 2px dashed var(--frame);
-  border-radius: 4px;
-}
-
-.map-slot svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.map-slot-title {
-  font-family: var(--f-mincho);
-  font-size: 1.2rem;
-  font-weight: 800;
-}
-
-.map-slot-soon {
-  font-size: 0.85rem;
 }
 
 .shelf-title {
@@ -1780,12 +1794,13 @@ ol {
 }
 .shelf-row {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: flex-end;
   gap: 5px;
   padding: 14px 6px 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.3) 100%), var(--wood);
-  box-shadow: inset 0 10px 14px rgba(0, 0, 0, 0.35);
+  /* 뒤판: 나무색 그대로, 위쪽만 살짝 그늘 */
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.04) 40%, transparent 100%), var(--wood);
+  box-shadow: inset 0 8px 10px rgba(0, 0, 0, 0.18);
 }
 .shelf-board {
   height: 14px;
@@ -1795,7 +1810,8 @@ ol {
 }
 .spine {
   position: relative;
-  flex: 1 1 0;
+  /* 책 한 권 폭. 권수가 많으면 줄어든다 */
+  flex: 0 1 58px;
   min-width: 0;
   height: 288px;
   border: 0;
@@ -1854,7 +1870,8 @@ ol {
   .opening .p-lid,
   .stamp-in,
   .leaf-next,
-  .leaf-prev {
+  .leaf-prev,
+  .speak.is-on {
     animation: none;
   }
   .tome {
@@ -1889,4 +1906,538 @@ ol {
   margin: 4px 0 0;
   font-size: 0.85rem;
   font-weight: 700;
+}
+
+/* 지도 (dev, 발표용 확장): 화면을 채우는 지도 + 위에 뜨는 안내·범례. 제휴업체는 상황 낙관 핀, 일반 가게는 창호지 점 */
+:root {
+  /* 밤: 흑백을 뒤집어 어둡게, 반투명으로 남색 하늘이 비친다 */
+  --map-tiles: grayscale(1) invert(1) brightness(0.9) contrast(1.15);
+  --map-tiles-opacity: 0.32;
+  --map-bg: #1b2142;
+  --map-float: rgba(18, 23, 51, 0.86);
+}
+:root:not([data-theme='night']) {
+  /* 낮: 흑백, 반투명으로 창호지색이 비친다 */
+  --map-tiles: grayscale(1) contrast(1.1);
+  --map-tiles-opacity: 0.38;
+  --map-bg: #f3e6cc;
+  --map-float: rgba(246, 236, 214, 0.92);
+}
+
+.map-page {
+  gap: 8px;
+  /* 아래 탭이 맨 아래에 붙는다 (board와 같다) */
+  padding-bottom: 0;
+}
+
+.map-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.map-title {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.map-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 360px;
+  border: 3px solid var(--frame);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 0 24px var(--glow);
+}
+
+.map,
+.map.leaflet-container {
+  position: absolute;
+  inset: 0;
+  background: var(--map-bg);
+  font-family: var(--f-ja);
+}
+
+.map .leaflet-tile-pane {
+  filter: var(--map-tiles);
+  opacity: var(--map-tiles-opacity);
+}
+
+.map .leaflet-control-attribution {
+  font-size: 0.6rem;
+  background: var(--map-float);
+  color: var(--muted);
+}
+
+.map .leaflet-control-attribution a {
+  color: inherit;
+}
+
+.map-status {
+  position: absolute;
+  z-index: 500;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--map-float);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-size: 0.75rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* 핀: 제휴는 크게(금테 낙관 + 特典 꼬리표 + 진한 이름표), 일반은 작고 옅게 */
+.pin {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pin-partner .pin-ring {
+  display: block;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px var(--hanji), 0 4px 14px rgba(0, 0, 0, 0.35), 0 0 18px var(--glow);
+}
+
+.pin-partner .sseal {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pin-perk {
+  position: absolute;
+  top: -12px;
+  right: -16px;
+  z-index: 1;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--hanji-ink);
+  border: 1.5px solid var(--hanji);
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.pin-shop .pin-dot {
+  display: block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--hanji);
+  border: 2px solid var(--hanji-muted);
+  box-sizing: border-box;
+}
+
+.pin-name {
+  margin-top: 4px;
+  white-space: nowrap;
+  font-family: var(--f-ko);
+  line-height: 1.5;
+}
+
+.pin-partner .pin-name {
+  padding: 1px 8px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--hanji-ink);
+  color: var(--hanji);
+}
+
+.pin-shop .pin-name {
+  margin-top: 2px;
+  font-size: 0.66rem;
+  color: var(--ink);
+  opacity: 0.75;
+  text-shadow: 0 0 3px var(--map-bg), 0 0 3px var(--map-bg);
+}
+
+.pin.is-picked .pin-ring {
+  box-shadow: 0 0 0 3px var(--outline), 0 4px 14px rgba(0, 0, 0, 0.35), 0 0 24px var(--glow);
+}
+
+.pin-shop.is-picked .pin-dot {
+  border-color: var(--outline);
+  transform: scale(1.3);
+}
+
+.pin-shop.is-picked .pin-name {
+  opacity: 1;
+  font-weight: 700;
+}
+
+.leaflet-interactive.pin-me {
+  stroke: var(--hanji);
+  fill: var(--accent);
+  fill-opacity: 1;
+}
+
+.map-me {
+  position: absolute;
+  right: 10px;
+  bottom: 22px;
+  z-index: 500;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--frame);
+  background: var(--hanji);
+  display: grid;
+  place-items: center;
+}
+
+.map-me span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--hanji-ink);
+}
+
+/* 특전 있는 가게 띠 */
+.perk-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.perk-strip-title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.perk-cards {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  margin: 0 calc(-1 * max(16px, env(safe-area-inset-right))) 0 calc(-1 * max(16px, env(safe-area-inset-left)));
+  padding: 2px max(16px, env(safe-area-inset-left)) 4px;
+  scrollbar-width: none;
+}
+
+.perk-card {
+  flex: none;
+  scroll-snap-align: start;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 12px;
+  border: 2px solid var(--gold);
+  background: var(--hanji);
+  color: var(--hanji-ink);
+  text-align: left;
+}
+
+.perk-card.is-picked {
+  border-color: var(--outline);
+  box-shadow: 0 0 14px var(--glow);
+}
+
+.perk-card .sseal {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+
+.perk-card-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.perk-card-name {
+  font-family: var(--f-ko);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.perk-card-title {
+  font-size: 0.75rem;
+  color: var(--hanji-muted);
+}
+
+/* 가게 시트 */
+.shop-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  max-width: 480px;
+  max-height: 78dvh;
+  overflow-y: auto;
+  margin: 0 auto;
+  padding: 6px 18px max(18px, env(safe-area-inset-bottom));
+  background: var(--hanji);
+  color: var(--hanji-ink);
+  border: 3px solid var(--frame);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -6px 24px var(--glow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.shop-sheet.is-partner {
+  border-color: var(--gold);
+}
+
+.shop-sheet .muted {
+  color: var(--hanji-muted);
+  margin: 0;
+}
+
+.sheet-close {
+  align-self: flex-end;
+  color: var(--hanji-muted);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: -8px;
+}
+
+.sheet-head .sseal {
+  width: 56px;
+  height: 56px;
+  flex: none;
+}
+
+.shop-name {
+  margin: 0;
+  font-family: var(--f-ko);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.shop-kind {
+  margin: 2px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--hanji-muted);
+  font-size: 0.9rem;
+}
+
+.kind-partner,
+.kind-plain {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.kind-partner {
+  background: var(--gold);
+  color: var(--hanji-ink);
+}
+
+.kind-plain {
+  border: 1px solid var(--hanji-muted);
+}
+
+.plain-note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--hanji-muted);
+}
+
+/* 쿠폰: 티켓 모양. 양옆 반원 홈 + 점선. 잠기면 흐리게, 열리면 금테 + 불빛 */
+.ticket {
+  position: relative;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 2px dashed var(--hanji-muted);
+  background: var(--seal-cream);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ticket::before,
+.ticket::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--hanji);
+}
+
+.ticket::before {
+  left: -10px;
+}
+
+.ticket::after {
+  right: -10px;
+}
+
+.ticket.is-open {
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 18px var(--glow);
+}
+
+.ticket p {
+  margin: 0;
+}
+
+.ticket-brand {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--hanji-muted);
+}
+
+.ticket-title {
+  font-family: var(--f-mincho);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.ticket:not(.is-open) .ticket-title {
+  opacity: 0.55;
+}
+
+.ticket-detail {
+  font-size: 0.85rem;
+  color: var(--hanji-muted);
+}
+
+.ticket-btn {
+  margin-top: 8px;
+}
+
+.ticket-lock {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  width: 16px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--hanji-muted);
+}
+
+.ticket-lock::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: -8px;
+  width: 6px;
+  height: 7px;
+  border: 2px solid var(--hanji-muted);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+}
+
+/* 점원에게 보이는 쿠폰 */
+.staff-coupon .ticket {
+  padding: 24px 20px 28px;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.staff-shop {
+  font-family: var(--f-ko);
+  font-size: 1rem;
+  color: var(--hanji-muted);
+}
+
+.staff-perk {
+  font-family: var(--f-ko-mincho);
+  font-size: 1.9rem;
+  font-weight: 700;
+}
+
+.staff-lead {
+  font-family: var(--f-ko);
+  font-size: 0.95rem;
+}
+
+.ticket-stamp .sseal {
+  width: 64px;
+  height: 64px;
+  margin-top: 6px;
+  transform: rotate(-8deg);
+}
+
+.btn-quiet {
+  background: none;
+  color: var(--hanji-ink);
+  border: 2px solid var(--frame);
+  box-shadow: none;
+}
+
+.sheet-phrases {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sheet-phrases li {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--leaf-rule);
+}
+
+.sheet-phrases li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.sheet-phrase {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sheet-phrases .ko {
+  font-family: var(--f-ko-mincho);
+  font-size: 1.1rem;
+}
+
+/* 밤: 어두운 지도 위에서 제휴 이름표가 묻히지 않게 창호지색으로 */
+:root[data-theme='night'] .pin-partner .pin-name {
+  background: var(--hanji);
+  color: var(--hanji-ink);
 }

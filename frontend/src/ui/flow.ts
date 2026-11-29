@@ -19,13 +19,16 @@ export type Screen =
   | { kind: 'stamped'; phrase: Phrase }
   /** 도장첩 책장 */
   | { kind: 'shelf' }
-  /** マップ 탭. 지도 칸은 팀원이 채운다 (ui/map.tsx) */
+  /** マップ 탭: 내 위치와 가게. 가게를 누르면 그 상황의 한마디판 (ui/map.tsx) */
   | { kind: 'map' }
   /** 한 상황의 도장첩 */
   | { kind: 'book'; set: string; closed: boolean }
-  /** P4 레벨 진단 2단계 → 결과(추천 1~3개). 홈(상황 고르기)의 버튼으로만 들어온다 (첫 진입 흐름에는 없다) */
-  | { kind: 'check' }
-  | { kind: 'recommended'; result: Recommendation }
+  /**
+   * P4 레벨 진단 2단계 → 결과(추천 1~3개). 홈(상황 고르기)의 버튼으로 들어오고,
+   * 도장을 처음 정한 직후에도 한 번 거친다(first: 결과 뒤에 메인(マップ)으로 간다)
+   */
+  | { kind: 'check'; first?: boolean }
+  | { kind: 'recommended'; result: Recommendation; first?: boolean }
 
 /**
  * phrases는 로그인 직후 받아 둔 한마디. 카드는 여기서만 읽으므로 네트워크를 기다리지 않는다.
@@ -40,6 +43,8 @@ export type Session = {
   screen: Screen
   stampNotice: string | null
   opened: string[]
+  /** マップ의 가게 핀으로 상황 한마디판에 들어왔으면 그 가게 id. 쿠폰을 보이고, 뒤로 가기는 マップ로. 탭을 옮기면 지운다 */
+  shop?: string
 }
 
 /** null이면 로그인 화면 */
@@ -48,8 +53,8 @@ export type State = Session | null
 export type Event =
   | { type: 'signedIn'; accountId: string; profile: Profile; stamps: Stamp[]; phrases: Phrase[]; first: FirstScreen }
   | { type: 'profileSaved'; profile: Profile }
-  /** 상황 고르기에서 상황 하나를 연다 */
-  | { type: 'openSet'; set: string }
+  /** 상황 고르기(또는 マップ의 가게)에서 상황 하나를 연다 */
+  | { type: 'openSet'; set: string; shop?: string }
   | { type: 'openPouch'; phrase: Phrase; instant: boolean }
   | { type: 'pouchOpened' }
   | { type: 'said' }
@@ -77,6 +82,8 @@ export type Event =
   | { type: 'openRecommended'; phrase: Phrase }
   /** 결과에서 연 카드의 「← おすすめへ」 */
   | { type: 'toResult' }
+  /** 첫 진입의 레벨 진단을 마치고 메인(マップ)으로 */
+  | { type: 'finishFirstCheck' }
   | { type: 'closeBook' }
   | { type: 'openBook' }
   | { type: 'signOut' }
@@ -148,15 +155,20 @@ export function reduce(state: State, e: Event): State {
   }
   const s = state.screen
   const go = (screen: Screen): State => ({ ...state, screen })
+  /** 탭·상황 고르기로 옮길 때. マップ 가게 표시를 지운다 */
+  const leave = (screen: Screen): State => ({ ...state, screen, shop: undefined })
 
   switch (e.type) {
     case 'profileSaved':
-      return s.kind === 'setup' ? { ...state, profile: e.profile, screen: { kind: firstScreen(e.profile) } } : state
+      if (s.kind !== 'setup') return state
+      // 도장을 정했으면 레벨 진단을 한 번 거친 뒤 메인(マップ)으로
+      return { ...state, profile: e.profile, screen: firstScreen(e.profile) === 'board' ? { kind: 'check', first: true } : { kind: 'setup' } }
     case 'openSet':
-      return s.kind === 'board' && phrasesOf(state.phrases, e.set).length > 0 ? go({ kind: 'set', set: e.set }) : state
+      if ((s.kind !== 'board' && s.kind !== 'map') || phrasesOf(state.phrases, e.set).length === 0) return state
+      return { ...state, screen: { kind: 'set', set: e.set }, shop: s.kind === 'map' ? e.shop : undefined }
     case 'openPouch': {
-      // 도장첩의 아직인 장에서도 바로 그 한마디 카드로 간다
-      if (s.kind !== 'set' && s.kind !== 'book') return state
+      // 도장첩의 아직인 장, マップ 가게 시트의 한마디에서도 상황 한마디판과 같은 길(복주머니 → 카드)로 간다
+      if (s.kind !== 'set' && s.kind !== 'book' && s.kind !== 'map') return state
       const id = e.phrase.id
       const seen = state.opened.includes(id) || state.stamps.some((st) => st.phraseId === id)
       return {
@@ -178,27 +190,31 @@ export function reduce(state: State, e: Event): State {
       return { ...state, stamps, stampNotice: null, screen: { kind: 'stamped', phrase: s.phrase } }
     }
     case 'toBoard':
-      return ['set', 'shelf', 'map', 'check', 'recommended'].includes(s.kind) ? go({ kind: 'board' }) : state
+      return ['set', 'shelf', 'map', 'check', 'recommended'].includes(s.kind) ? leave({ kind: 'board' }) : state
     case 'toSet': {
       if (s.kind !== 'card' && s.kind !== 'stamped' && s.kind !== 'book') return state
       const set = currentSet(s)
       return set ? go({ kind: 'set', set }) : state
     }
     case 'toShelf':
-      return s.kind === 'board' || s.kind === 'set' || s.kind === 'book' || s.kind === 'map' ? go({ kind: 'shelf' }) : state
+      return s.kind === 'board' || s.kind === 'set' || s.kind === 'book' || s.kind === 'map' ? leave({ kind: 'shelf' }) : state
     case 'toMap':
-      return s.kind === 'board' || s.kind === 'set' || s.kind === 'shelf' ? go({ kind: 'map' }) : state
+      return s.kind === 'board' || s.kind === 'set' || s.kind === 'shelf' ? leave({ kind: 'map' }) : state
     case 'toBook': {
       if (s.kind !== 'shelf' && s.kind !== 'set' && s.kind !== 'stamped') return state
       const set = e.set ?? currentSet(s)
       return set && phrasesOf(state.phrases, set).length > 0 ? go({ kind: 'book', set, closed: false }) : state
     }
     case 'openCheck':
+      // 첫 진입 결과에서 다시 하면 첫 진입 흐름을 그대로 잇는다
+      if (s.kind === 'recommended' && s.first) return go({ kind: 'check', first: true })
       return s.kind === 'board' || s.kind === 'recommended' ? go({ kind: 'check' }) : state
     case 'recommendReady':
-      return s.kind === 'check' ? go({ kind: 'recommended', result: e.result }) : state
+      return s.kind === 'check' ? go({ kind: 'recommended', result: e.result, ...(s.first ? { first: true } : {}) }) : state
     case 'openRecommended':
       return s.kind === 'recommended' ? go({ kind: 'card', phrase: e.phrase, from: s.result }) : state
+    case 'finishFirstCheck':
+      return (s.kind === 'check' || s.kind === 'recommended') && s.first ? go({ kind: 'map' }) : state
     case 'toResult':
       return s.kind === 'card' && s.from ? go({ kind: 'recommended', result: s.from }) : state
     case 'closeBook':
@@ -206,6 +222,8 @@ export function reduce(state: State, e: Event): State {
     case 'openBook':
       return s.kind === 'book' ? go({ ...s, closed: false }) : state
     case 'back':
+      // マップ 가게로 들어온 상황 한마디판은 マップ로 돌아간다
+      if (s.kind === 'set' && state.shop) return leave({ kind: 'map' })
       return isDeep(s) ? go(backFrom(s)) : state
   }
 }

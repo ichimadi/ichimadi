@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
-import type { HeardSource, NameGenerator, PhraseSource, Store } from '../core/types.ts'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
+import type { HeardSource, NameGenerator, Phrase, PhraseSource, Stamp, Store } from '../core/types.ts'
 import { phrasesOf, seoulSet, setProgress } from '../core/seoul.ts'
 import { recommend } from '../core/recommend.ts'
 import { RECOMMEND_TABLE } from '../data/recommendations.ts'
@@ -15,9 +15,19 @@ import { isDeep, reduce } from './flow.ts'
 import { Eaves, Sky, ThemeToggle } from './hanok.tsx'
 import { Coach, GUIDES, type GuideKey } from './coach.tsx'
 import { Board, Book, Card, Landing, LoadFailed, Loading, Login, Opening, Partner, Setup, Stamped } from './screens.tsx'
-import { MapScreen } from './map.tsx'
 import { Places, SetNote, SetSeal, Shelf } from './seoul.tsx'
 import { Check, Recommended } from './recommend.tsx'
+import { Coupon } from './coupon.tsx'
+import { isPartner, SHOPS } from '../core/places.ts'
+
+/** 지도(Leaflet)는 열 때만 받는다. 첫 화면과 도장까지의 길을 무겁게 하지 않는다 */
+const MapScreen = lazy(() => import('./map.tsx').then((m) => ({ default: m.MapScreen })))
+
+/** マップ의 제휴 가게로 들어온 상황 한마디판이면 그 가게 쿠폰 */
+function shopCoupon(shopId: string | undefined, set: string, stamps: Stamp[], phrases: Phrase[]) {
+  const shop = SHOPS.find((sh) => sh.id === shopId)
+  return shop && isPartner(shop) && shop.set === set ? <Coupon key={shop.id} shop={shop} stamps={stamps} phrases={phrases} /> : undefined
+}
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
@@ -81,11 +91,11 @@ export function App({
   /** 깊은 화면용으로 쌓은 브라우저 기록이 있는가, 앱이 스스로 되돌린 뒤로 가기인가 */
   const pushed = useRef(false)
   const ignorePop = useRef(false)
-  /** 한마디 id → 통한 사람 수. 카드를 열 때마다 뒤에서 새로 받는다. 카드는 이것을 기다리지 않는다 */
+  /** 한마디 id → 통한 사람 수. 상황 한마디판에 들어갈 때마다 뒤에서 새로 받는다. 한마디판은 이것을 기다리지 않는다 */
   const [heard, setHeard] = useState<Map<string, number> | null>(null)
-  const onCard = state?.screen.kind === 'card'
+  const onSet = state?.screen.kind === 'set' ? state.screen.set : null
   useEffect(() => {
-    if (!onCard || !loadHeard) return
+    if (!onSet || !loadHeard) return
     let live = true
     loadHeard()
       .then((m) => live && setHeard(m))
@@ -95,7 +105,7 @@ export function App({
     return () => {
       live = false
     }
-  }, [onCard, loadHeard])
+  }, [onSet, loadHeard])
 
   // 한마디판보다 깊은 화면에 있는 동안 브라우저 기록을 하나 쌓아 둔다. 앱 안 버튼으로 나오면 그 기록을 되돌린다
   const deep = state !== null && isDeep(state.screen)
@@ -311,9 +321,22 @@ export function App({
           onOpen={(set) => dispatch({ type: 'openSet', set })}
           onShelf={() => dispatch({ type: 'toShelf' })}
           onMap={() => dispatch({ type: 'toMap' })}
-          onRecommend={openCheck}
         />,
         { orb: true, coach: coach('board') },
+      )
+    case 'map':
+      return scene(
+        <Suspense fallback={<Loading />}>
+          <MapScreen
+            stamps={stamps}
+            phrases={phrases}
+            onOpen={(set) => dispatch({ type: 'openSet', set })}
+            onShop={(shop) => dispatch({ type: 'openSet', set: shop.set, shop: shop.id })}
+            onPhrase={(phrase) => dispatch({ type: 'openPouch', phrase, instant: reducedMotion() })}
+            onPouch={() => dispatch({ type: 'toBoard' })}
+            onBook={() => dispatch({ type: 'toShelf' })}
+          />
+        </Suspense>,
       )
     case 'set':
       return scene(
@@ -325,7 +348,10 @@ export function App({
           notice={stampNotice}
           title={seoulSet(screen.set)?.name ?? JA.appName}
           numbered={false}
-          onBack={() => dispatch({ type: 'toBoard' })}
+          heard={heard}
+          onBack={() => dispatch(state.shop ? { type: 'back' } : { type: 'toBoard' })}
+          backLabel={state.shop ? JA.map.backToMap : undefined}
+          coupon={shopCoupon(state.shop, screen.set, stamps, phrases)}
           onOpen={(phrase) => dispatch({ type: 'openPouch', phrase, instant: reducedMotion() })}
           onBook={() => dispatch({ type: 'toBook' })}
           onMap={() => dispatch({ type: 'toMap' })}
@@ -341,19 +367,10 @@ export function App({
           onPouch={() => dispatch({ type: 'toBoard' })}
         />,
       )
-    case 'map':
-      return scene(
-        <MapScreen
-          stamps={stamps}
-          phrases={phrases}
-          onPouch={() => dispatch({ type: 'toBoard' })}
-          onBook={() => dispatch({ type: 'toShelf' })}
-        />,
-      )
     case 'check':
       return scene(
         <Check
-          onBack={() => dispatch({ type: 'toBoard' })}
+          onBack={screen.first ? undefined : () => dispatch({ type: 'toBoard' })}
           // 추천표(번들)에서 찾으므로 네트워크를 기다리지 않는다 (ADR-006)
           onSubmit={(answers) => dispatch({ type: 'recommendReady', result: recommend(answers, phrases, RECOMMEND_TABLE) })}
         />,
@@ -366,6 +383,7 @@ export function App({
           onOpen={(phrase) => dispatch({ type: 'openRecommended', phrase })}
           onRetry={openCheck}
           onBack={() => dispatch({ type: 'toBoard' })}
+          onNext={screen.first ? () => dispatch({ type: 'finishFirstCheck' }) : undefined}
         />,
       )
     case 'opening':
@@ -375,7 +393,6 @@ export function App({
         <Card
           phrase={screen.phrase}
           stamp={stamps.find((s) => s.phraseId === screen.phrase.id)}
-          heard={heard?.get(screen.phrase.id) ?? null}
           onSaid={() => dispatch({ type: 'said' })}
           onBack={() => dispatch(screen.from ? { type: 'toResult' } : { type: 'toSet' })}
           backLabel={screen.from ? JA.card.backToResult : undefined}

@@ -155,7 +155,7 @@ test('도장첩의 아직인 장에서 그 한마디 카드로 바로 간다', (
   assert.deepEqual(reduce(inBook, { type: 'openPouch', phrase: phrases[1], instant: true })?.screen, { kind: 'card', phrase: phrases[1] })
 })
 
-test('아래 탭 3개: マップ · 福袋(상황 고르기) · スタンプ帳(책장) 사이를 오간다. 뒤로 가기는 マップ→상황 고르기', () => {
+test('아래 탭 3개: マップ · 福袋(상황 고르기) · スタンプ帳(책장) 사이를 오간다. マップ의 가게를 누르면 그 상황 한마디판, 뒤로 가기는 상황 고르기', () => {
   const phrases = [phrase('cafe1', 'cafe')]
   const board = signedIn(phrases)
   const map = reduce(board, { type: 'toMap' })
@@ -173,7 +173,48 @@ test('아래 탭 3개: マップ · 福袋(상황 고르기) · スタンプ帳(
   assert.equal(reduce(card, { type: 'toMap' }), card)
   const book = reduce(shelf, { type: 'toBook', set: 'cafe' })
   assert.equal(reduce(book, { type: 'toMap' }), book)
-  // マップ에서는 한마디를 열거나 상황을 고르지 않는다
-  assert.equal(reduce(map, { type: 'openSet', set: 'cafe' }), map)
-  assert.equal(reduce(map, { type: 'openPouch', phrase: phrases[0], instant: true }), map)
+  // マップ의 가게를 누르면 그 상황 한마디판. 한마디가 없는 상황의 가게는 マップ에 머문다
+  assert.deepEqual(reduce(map, { type: 'openSet', set: 'cafe' })?.screen, { kind: 'set', set: 'cafe' })
+  assert.equal(reduce(map, { type: 'openSet', set: 'food' }), map)
+  // マップ 가게 시트의 한마디는 상황 한마디판의 복주머니와 같은 길: 처음이면 여는 장면, 본 적 있으면 카드
+  assert.deepEqual(reduce(map, { type: 'openPouch', phrase: phrases[0], instant: false })?.screen, { kind: 'opening', phrase: phrases[0] })
+  const fromMap = reduce(map, { type: 'openPouch', phrase: phrases[0], instant: true })
+  assert.deepEqual(fromMap?.screen, { kind: 'card', phrase: phrases[0] })
+  assert.deepEqual(reduce(fromMap, { type: 'back' })?.screen, { kind: 'set', set: 'cafe' })
+})
+
+test('처음 도장·이름을 정하면 바로 레벨 진단(first). 이미 정한 사람은 진단 없이 상황 고르기', () => {
+  const setup = reduce(null, {
+    type: 'signedIn',
+    accountId: 'j01',
+    profile: { animal: null, koreanName: null },
+    stamps: [],
+    phrases: [phrase('cafe1', 'cafe')],
+    first: 'setup',
+  })
+  const check = reduce(setup, { type: 'profileSaved', profile: { animal: 'tiger', koreanName: '양자' } })
+  assert.deepEqual(check?.screen, { kind: 'check', first: true })
+  assert.deepEqual(reduce(check, { type: 'toBoard' })?.screen, { kind: 'board' })
+  assert.deepEqual(reduce(check, { type: 'back' })?.screen, { kind: 'board' })
+  // 이미 정한 사람은 진단 없이 상황 고르기
+  assert.deepEqual(signedIn([phrase('cafe1', 'cafe')])?.screen, { kind: 'board' })
+})
+
+test('マップ 가게 핀으로 들어온 상황 한마디판: 가게를 기억하고, 카드에서 돌아와도 유지, 뒤로 가기는 マップ', () => {
+  const phrases = [phrase('cafe1', 'cafe')]
+  const map = reduce(signedIn(phrases), { type: 'toMap' })
+  const set = reduce(map, { type: 'openSet', set: 'cafe', shop: 'cafe-hanmogeum' })
+  assert.deepEqual(set?.screen, { kind: 'set', set: 'cafe' })
+  assert.equal(set?.shop, 'cafe-hanmogeum')
+  const card = reduce(set, { type: 'openPouch', phrase: phrases[0], instant: true })
+  const backToSet = reduce(card, { type: 'back' })
+  assert.deepEqual(backToSet?.screen, { kind: 'set', set: 'cafe' })
+  assert.equal(backToSet?.shop, 'cafe-hanmogeum')
+  const backToMap = reduce(backToSet, { type: 'back' })
+  assert.deepEqual(backToMap?.screen, { kind: 'map' })
+  assert.equal(backToMap?.shop, undefined)
+  // 福袋 탭(상황 고르기)에서 들어오면 가게가 없고 뒤로 가기는 상황 고르기
+  const fromBoard = reduce(reduce(set, { type: 'toBoard' }), { type: 'openSet', set: 'cafe' })
+  assert.equal(fromBoard?.shop, undefined)
+  assert.deepEqual(reduce(fromBoard, { type: 'back' })?.screen, { kind: 'board' })
 })

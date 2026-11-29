@@ -20,7 +20,7 @@ export const JA = {
     say: ['聞いてから、', '韓国語で相手に', '言ってみましょう'] as const,
     said: ['言ったら押して、', '画面を相手に見せて', 'ください'] as const,
     partnerShow: ['この画面を', '相手に見せて', 'ください'] as const,
-    partnerOk: ['通じたら相手が', '「わかった」', '、伝わらなければ「もう一度」を押します'] as const,
+    partnerOk: ['通じたら相手が', '「わかりました」', '、伝わらなければ「もう一度」を押します'] as const,
     toBook: ['集めたハンコは', 'スタンプ帳', 'で見られます'] as const,
     toBoard: ['次の窓を選ぶなら', 'ひとこと', 'に戻ります'] as const,
     tome: ['表紙をタップして開き、', '左右にめくります', '。'] as const,
@@ -88,7 +88,6 @@ export const JA = {
     book: 'スタンプ帳',
     done: '通じた',
     pending: (n: number) => `保存待ち ${n}件 · 通信が戻ったら自動で保存します`,
-    recommend: 'わたしに合う一言',
   },
   opening: {
     label: '開けています…',
@@ -99,6 +98,7 @@ export const JA = {
     meaning: '意味',
     when: '使うとき',
     listen: '▶ 音声で聞く',
+    playing: '♪ 再生中…',
     reply: '相手はこう返すかも',
     said: '言ってみた！相手に見せる',
     backToResult: '← おすすめへ',
@@ -119,13 +119,34 @@ export const JA = {
     seal: (name: string) => `${name}の印`,
     filled: (name: string, n: number, total: number) => `${name}の印に朱がたまりました ${n} / ${total}`,
   },
+  /** 지도 (dev, 발표용 확장) */
   map: {
-    hint: '地図の上で、福袋を開けよう',
-    slot: 'マップ',
-    soon: '（準備中）',
+    title: '近くのお店',
+    locating: '現在地を探しています…',
+    demo: 'お店をタップすると、そこで使えるひとことが出ます',
+    far: '現在地から遠いため、明洞のあたりを表示しています',
+    unknown: '現在地がわからないため、明洞のあたりを表示しています',
+    toMe: '現在地に戻る',
+    partner: '提携店',
+    shop: 'お店',
+    perk: '特典',
+    close: '閉じる ×',
+    empty: 'この場面のひとことは準備中です',
+    open: (name: string) => `${name}のひとことを開く`,
+    strip: (n: number) => `イチマディ特典のあるお店 ${n}`,
+    plainNote: 'ひとことはどのお店でも使えます',
+    coupon: 'イチマディ特典',
+    locked: 'この場面のひとことが通じると使えます',
+    unlocked: '使えます',
+    showStaff: '店員さんに見せる',
+    backFromStaff: '← 戻る',
+    backToMap: '← マップへ',
   },
   partner: {
     show: 'この画面を相手に見せてください',
+    /** 상대방 버튼(한국어) 아래 작은 일본어 뜻 */
+    okJa: 'わかりました',
+    againJa: 'もう一度',
   },
   stamped: {
     title: '通じた！',
@@ -149,8 +170,6 @@ export const JA = {
     companion: '誰と来ましたか？',
     /** core/recommend.ts COMPANIONS 와 같은 code */
     companionOptions: { solo: 'ひとり', pair: '友だち・カップル', family: '家族', group: 'グループ（4人以上）' },
-    intent: '今日はどのくらい話してみたい？',
-    intentOptions: ['一言だけ', 'いくつか', 'たくさん'],
     wordsTitle: '知ってる韓国語は？',
     wordsLead: '聞いたことがある言葉を、ぜんぶタップしてください',
     wordsNone: 'どれも知らない',
@@ -158,12 +177,12 @@ export const JA = {
   },
   recommend: {
     back: '← ひとことへ',
+    toMain: 'マップへ進む',
     yourLevel: 'あなたのレベル',
     level: (n: number) => `レベル${n}`,
     levelName: ['はじめの一歩', 'すこし話せる', '会話にチャレンジ'],
     levelLead: ['短くて、指さしながら言えるひとことから', '少し長めのひとことにも', '会話が続くひとことを'],
     lead: '上から順に、カードをタップして言ってみましょう',
-    leadOne: 'これだけ言えればOK。カードをタップして言ってみましょう',
     profile: (p: { known: number }) => `知ってる言葉 ${p.known}個`,
     /** 추천표의 reason_code → 고정 문구. 화면에 생성된 글은 나오지 않는다 */
     reason: {
@@ -195,6 +214,9 @@ export const JA = {
 }
 
 export const PARTNER = {
+  /** 점원에게 보이는 쿠폰 화면 */
+  couponTitle: '이치마디 쿠폰',
+  couponLead: '한국어로 주문하신 손님이에요. 이 혜택을 부탁드려요',
   lead: '알아들으셨으면 「알아들었어요」, 잘 안 들렸으면 「다시 한 번」을 눌러 주세요',
   ok: '알아들었어요',
   again: '다시 한 번',
