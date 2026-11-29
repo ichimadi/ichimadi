@@ -1,10 +1,11 @@
-// 화면 흐름과 한마디판: 한마디는 로그인 때 받은 목록(phrases)만 쓴다. 지도에 자리가 없는 id도 깨지지 않는다
+// 화면 흐름: 한마디는 로그인 때 받은 목록(phrases)만 쓴다.
+// P3 서울편: 한마디판(board)은 상황 고르기, 상황 한마디판(set) → 카드 → 상대방 → 도장. 도장첩은 상황마다 한 권, 책장(shelf)에서 고른다
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Phrase, Stamp } from '../src/core/types.ts'
 import { isDeep, reduce, type State } from '../src/ui/flow.ts'
 
-const phrase = (id: string): Phrase => ({
+const phrase = (id: string, set?: string): Phrase => ({
   id,
   label: id,
   ko: '안녕하세요',
@@ -14,6 +15,7 @@ const phrase = (id: string): Phrase => ({
   reply: '네',
   replyKana: 'ネ',
   replyJa: 'はい',
+  ...(set ? { set } : {}),
 })
 const stamp = (phraseId: string): Stamp => ({ phraseId, at: '2026-11-29T05:00:00Z' })
 
@@ -28,37 +30,67 @@ function signedIn(phrases: Phrase[], stamps: Stamp[] = []): State {
   })
 }
 
-test('로그인 때 받은 한마디로 카드를 열고 도장을 받는다', () => {
-  const phrases = [phrase('q1'), phrase('q2')]
-  let s = signedIn(phrases)
-  assert.deepEqual(s?.phrases, phrases)
+/** set이 없는 한마디는 행사장(hackathon) 상황이다 */
+const inSet = (phrases: Phrase[], stamps: Stamp[] = [], set = 'hackathon') => reduce(signedIn(phrases, stamps), { type: 'openSet', set })
+
+test('상황 고르기 → 상황 한마디판 → 카드 → 도장. 받은 한마디 목록은 그대로', () => {
+  const phrases = [phrase('cafe1', 'cafe'), phrase('cafe2', 'cafe')]
+  let s = inSet(phrases, [], 'cafe')
+  assert.deepEqual(s?.screen, { kind: 'set', set: 'cafe' })
   s = reduce(s, { type: 'openPouch', phrase: phrases[1], instant: true })
   assert.deepEqual(s?.screen, { kind: 'card', phrase: phrases[1] })
   s = reduce(s, { type: 'said' })
   s = reduce(s, { type: 'stamped', at: '2026-11-29T05:00:00Z' })
   assert.deepEqual(s?.screen, { kind: 'stamped', phrase: phrases[1] })
-  assert.deepEqual(s?.stamps, [stamp('q2')])
+  assert.deepEqual(s?.stamps, [stamp('cafe2')])
   assert.deepEqual(s?.phrases, phrases)
 })
 
-test('도장첩 닫기는 받은 한마디를 다 모았을 때만 된다 (받은 목록 기준)', () => {
-  const phrases = [phrase('q1'), phrase('q7')]
-  const half = reduce(reduce(signedIn(phrases, [stamp('q1')]), { type: 'toBook' }), { type: 'closeBook' })
-  assert.deepEqual(half?.screen, { kind: 'book', closed: false })
-  const full = reduce(reduce(signedIn(phrases, [stamp('q1'), stamp('q7')]), { type: 'toBook' }), { type: 'closeBook' })
-  assert.deepEqual(full?.screen, { kind: 'book', closed: true })
+test('한마디가 없는 상황은 열리지 않는다. 상황 고르기에서는 복주머니를 열 수 없다', () => {
+  const phrases = [phrase('cafe1', 'cafe')]
+  const board = signedIn(phrases)
+  assert.equal(reduce(board, { type: 'openSet', set: 'food' }), board)
+  assert.equal(reduce(board, { type: 'openPouch', phrase: phrases[0], instant: true }), board)
+})
+
+test('通じた 뒤: 위 버튼은 그 상황 한마디판, 아래 버튼은 그 상황 도장첩', () => {
+  const phrases = [phrase('cafe1', 'cafe'), phrase('cvs1', 'convenience')]
+  const stamped = reduce(
+    reduce(reduce(inSet(phrases, [], 'convenience'), { type: 'openPouch', phrase: phrases[1], instant: true }), { type: 'said' }),
+    { type: 'stamped', at: '2026-11-29T09:00:00Z' },
+  )
+  assert.deepEqual(reduce(stamped, { type: 'toSet' })?.screen, { kind: 'set', set: 'convenience' })
+  assert.deepEqual(reduce(stamped, { type: 'toBook' })?.screen, { kind: 'book', set: 'convenience', closed: false })
+})
+
+test('책장에서 상황 도장첩을 고른다. 한마디가 없는 상황은 열리지 않는다', () => {
+  const phrases = [phrase('cafe1', 'cafe')]
+  const shelf = reduce(signedIn(phrases), { type: 'toShelf' })
+  assert.deepEqual(shelf?.screen, { kind: 'shelf' })
+  assert.deepEqual(reduce(shelf, { type: 'toBook', set: 'cafe' })?.screen, { kind: 'book', set: 'cafe', closed: false })
+  assert.equal(reduce(shelf, { type: 'toBook', set: 'food' }), shelf)
+  assert.deepEqual(reduce(shelf, { type: 'toBoard' })?.screen, { kind: 'board' })
+})
+
+test('도장첩 닫기는 그 상황의 한마디를 다 모았을 때만 된다', () => {
+  const phrases = [phrase('cafe1', 'cafe'), phrase('cafe2', 'cafe'), phrase('cvs1', 'convenience')]
+  const book = (stamps: Stamp[]) => reduce(reduce(signedIn(phrases, stamps), { type: 'toShelf' }), { type: 'toBook', set: 'cafe' })
+  assert.deepEqual(reduce(book([stamp('cafe1')]), { type: 'closeBook' })?.screen, { kind: 'book', set: 'cafe', closed: false })
+  // 다른 상황 도장은 세지 않는다
+  assert.deepEqual(reduce(book([stamp('cafe1'), stamp('cvs1')]), { type: 'closeBook' })?.screen, { kind: 'book', set: 'cafe', closed: false })
+  assert.deepEqual(reduce(book([stamp('cafe1'), stamp('cafe2')]), { type: 'closeBook' })?.screen, { kind: 'book', set: 'cafe', closed: true })
 })
 
 test('「알아들었어요」는 서버를 기다리지 않고 바로 찍는다. 이미 받은 한마디는 첫 시각 그대로', () => {
   const phrases = [phrase('q1')]
   const toPartner = (st: State) => reduce(reduce(reduce(st, { type: 'openPouch', phrase: phrases[0], instant: true }), { type: 'said' }), { type: 'stamped', at: '2026-11-29T09:00:00Z' })
-  assert.deepEqual(toPartner(signedIn(phrases))?.stamps, [{ phraseId: 'q1', at: '2026-11-29T09:00:00Z' }])
-  assert.deepEqual(toPartner(signedIn(phrases, [stamp('q1')]))?.stamps, [stamp('q1')])
+  assert.deepEqual(toPartner(inSet(phrases))?.stamps, [{ phraseId: 'q1', at: '2026-11-29T09:00:00Z' }])
+  assert.deepEqual(toPartner(inSet(phrases, [stamp('q1')]))?.stamps, [stamp('q1')])
 })
 
 test('서버 도장 목록은 어느 화면에서든 바꾼다. 다른 계정의 목록은 무시한다', () => {
   const phrases = [phrase('q1'), phrase('q2')]
-  const onCard = reduce(signedIn(phrases), { type: 'openPouch', phrase: phrases[0], instant: true })
+  const onCard = reduce(inSet(phrases), { type: 'openPouch', phrase: phrases[0], instant: true })
   const synced = reduce(onCard, { type: 'stampsSynced', accountId: 'j01', stamps: [stamp('q2')] })
   assert.deepEqual(synced?.stamps, [stamp('q2')])
   assert.deepEqual(synced?.screen, onCard?.screen)
@@ -67,7 +99,7 @@ test('서버 도장 목록은 어느 화면에서든 바꾼다. 다른 계정의
 
 test('서버가 받지 않은 도장(404)은 지우고 서버 문구를 남긴다. 다음 도장을 찍으면 문구는 사라진다', () => {
   const phrases = [phrase('q1'), phrase('q2')]
-  const s = reduce(signedIn(phrases, [stamp('q1'), stamp('q2')]), { type: 'stampDropped', accountId: 'j01', phraseId: 'q1', message: 'この一言は見つかりませんでした' })
+  const s = reduce(inSet(phrases, [stamp('q1'), stamp('q2')]), { type: 'stampDropped', accountId: 'j01', phraseId: 'q1', message: 'この一言は見つかりませんでした' })
   assert.deepEqual(s?.stamps, [stamp('q2')])
   assert.equal(s?.stampNotice, 'この一言は見つかりませんでした')
   const next = reduce(reduce(reduce(s, { type: 'openPouch', phrase: phrases[0], instant: true }), { type: 'said' }), { type: 'stamped', at: '2026-11-29T09:00:00Z' })
@@ -78,10 +110,11 @@ test('서버가 받지 않은 도장(404)은 지우고 서버 문구를 남긴�
 
 test('한 번 열어 본 복주머니와 도장 받은 복주머니는 흔들림 없이 바로 카드', () => {
   const phrases = [phrase('q1'), phrase('q2'), phrase('q3')]
-  let s = signedIn(phrases, [stamp('q3')])
+  let s = inSet(phrases, [stamp('q3')])
   s = reduce(s, { type: 'openPouch', phrase: phrases[0], instant: false })
   assert.deepEqual(s?.screen, { kind: 'opening', phrase: phrases[0] })
-  s = reduce(reduce(s, { type: 'pouchOpened' }), { type: 'toBoard' })
+  s = reduce(reduce(s, { type: 'pouchOpened' }), { type: 'toSet' })
+  assert.deepEqual(s?.screen, { kind: 'set', set: 'hackathon' })
   assert.deepEqual(reduce(s, { type: 'openPouch', phrase: phrases[0], instant: false })?.screen, { kind: 'card', phrase: phrases[0] })
   assert.deepEqual(reduce(s, { type: 'openPouch', phrase: phrases[1], instant: false })?.screen, { kind: 'opening', phrase: phrases[1] })
   assert.deepEqual(reduce(s, { type: 'openPouch', phrase: phrases[2], instant: false })?.screen, { kind: 'card', phrase: phrases[2] })
@@ -89,31 +122,35 @@ test('한 번 열어 본 복주머니와 도장 받은 복주머니는 흔들림
   assert.deepEqual(signedIn(phrases)?.opened, [])
 })
 
-test('뒤로 가기: 카드→판, 상대방→카드, 도장·도장첩→판. 한마디판·설정에서는 그대로 (브라우저 기본)', () => {
-  const phrases = [phrase('q1')]
+test('뒤로 가기: 카드·도장→상황 한마디판, 상대방→카드, 도장첩→책장, 책장·상황 한마디판→상황 고르기. 상황 고르기·설정에서는 그대로', () => {
+  const phrases = [phrase('cafe1', 'cafe')]
   const board = signedIn(phrases)
-  const card = reduce(board, { type: 'openPouch', phrase: phrases[0], instant: true })
+  const set = reduce(board, { type: 'openSet', set: 'cafe' })
+  const card = reduce(set, { type: 'openPouch', phrase: phrases[0], instant: true })
   const partner = reduce(card, { type: 'said' })
   const stamped = reduce(partner, { type: 'stamped', at: '2026-11-29T09:00:00Z' })
-  const book = reduce(board, { type: 'toBook' })
-  const opening = reduce(board, { type: 'openPouch', phrase: phrases[0], instant: false })
+  const shelf = reduce(board, { type: 'toShelf' })
+  const book = reduce(shelf, { type: 'toBook', set: 'cafe' })
+  const opening = reduce(set, { type: 'openPouch', phrase: phrases[0], instant: false })
   const back = (s: State) => reduce(s, { type: 'back' })?.screen
-  assert.deepEqual(back(card), { kind: 'board' })
+  assert.deepEqual(back(card), { kind: 'set', set: 'cafe' })
   assert.deepEqual(back(partner), { kind: 'card', phrase: phrases[0] })
-  assert.deepEqual(back(stamped), { kind: 'board' })
-  assert.deepEqual(back(book), { kind: 'board' })
-  assert.deepEqual(back(opening), { kind: 'board' })
+  assert.deepEqual(back(stamped), { kind: 'set', set: 'cafe' })
+  assert.deepEqual(back(opening), { kind: 'set', set: 'cafe' })
+  assert.deepEqual(back(book), { kind: 'shelf' })
+  assert.deepEqual(back(shelf), { kind: 'board' })
+  assert.deepEqual(back(set), { kind: 'board' })
   assert.equal(reduce(board, { type: 'back' }), board)
   const setup = reduce(null, { type: 'signedIn', accountId: 'j01', profile: { animal: null, koreanName: null }, stamps: [], phrases, first: 'setup' })
   assert.equal(reduce(setup, { type: 'back' }), setup)
   assert.deepEqual(
-    [board, setup, card, partner, stamped, book, opening].map((s) => isDeep(s!.screen)),
-    [false, false, true, true, true, true, true],
+    [board, setup, set, card, partner, stamped, shelf, book, opening].map((s) => isDeep(s!.screen)),
+    [false, false, true, true, true, true, true, true, true],
   )
 })
 
 test('도장첩의 아직인 장에서 그 한마디 카드로 바로 간다', () => {
-  const phrases = [phrase('q1'), phrase('q2')]
-  const inBook = reduce(signedIn(phrases), { type: 'toBook' })
+  const phrases = [phrase('cafe1', 'cafe'), phrase('cafe2', 'cafe')]
+  const inBook = reduce(reduce(signedIn(phrases), { type: 'toShelf' }), { type: 'toBook', set: 'cafe' })
   assert.deepEqual(reduce(inBook, { type: 'openPouch', phrase: phrases[1], instant: true })?.screen, { kind: 'card', phrase: phrases[1] })
 })

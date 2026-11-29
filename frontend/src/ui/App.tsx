@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
-import type { NameGenerator, PhraseSource, Store } from '../core/types.ts'
+import type { HeardSource, NameGenerator, PhraseSource, Store } from '../core/types.ts'
+import { phrasesOf, seoulSet, setProgress } from '../core/seoul.ts'
 import { errorMessage } from '../api/client.ts'
 import { withPending, type StampOutbox } from '../api/stampOutbox.ts'
 import type { LoginHash } from '../core/loginHash.ts'
@@ -12,6 +13,7 @@ import { isDeep, reduce } from './flow.ts'
 import { Eaves, Sky, ThemeToggle } from './hanok.tsx'
 import { Coach, GUIDES, type GuideKey } from './coach.tsx'
 import { Board, Book, Card, Landing, LoadFailed, Loading, Login, Opening, Partner, Setup, Stamped } from './screens.tsx'
+import { Places, SetNote, SetSeal, Shelf } from './seoul.tsx'
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
@@ -33,6 +35,7 @@ export function App({
   qrLogin,
   generateNames,
   loadPhrases,
+  loadHeard,
   theme,
 }: {
   store: Store
@@ -42,6 +45,8 @@ export function App({
   qrLogin: LoginHash
   generateNames: NameGenerator
   loadPhrases: PhraseSource
+  /** 「n人に通じました」 (P2 통계). 없으면 그 줄을 보이지 않는다 */
+  loadHeard?: HeardSource
   /** 밤·낮 테마. 상대방 화면을 뺀 모든 화면 오른쪽 위에 토글을 둔다 */
   theme: ThemeControl
 }) {
@@ -72,6 +77,21 @@ export function App({
   /** 깊은 화면용으로 쌓은 브라우저 기록이 있는가, 앱이 스스로 되돌린 뒤로 가기인가 */
   const pushed = useRef(false)
   const ignorePop = useRef(false)
+  /** 한마디 id → 통한 사람 수. 카드를 열 때마다 뒤에서 새로 받는다. 카드는 이것을 기다리지 않는다 */
+  const [heard, setHeard] = useState<Map<string, number> | null>(null)
+  const onCard = state?.screen.kind === 'card'
+  useEffect(() => {
+    if (!onCard || !loadHeard) return
+    let live = true
+    loadHeard()
+      .then((m) => live && setHeard(m))
+      .catch(() => {
+        // 통계를 못 받으면 그 줄만 안 보인다
+      })
+    return () => {
+      live = false
+    }
+  }, [onCard, loadHeard])
 
   // 한마디판보다 깊은 화면에 있는 동안 브라우저 기록을 하나 쌓아 둔다. 앱 안 버튼으로 나오면 그 기록을 되돌린다
   const deep = state !== null && isDeep(state.screen)
@@ -277,16 +297,39 @@ export function App({
       return scene(<Setup generateNames={generateNames} onConfirm={saveProfile} />)
     case 'board':
       return scene(
-        <Board
-          profile={profile}
+        <Places
           stamps={stamps}
           phrases={phrases}
           pending={outbox.pending(accountId).length}
           notice={stampNotice}
+          onOpen={(set) => dispatch({ type: 'openSet', set })}
+          onShelf={() => dispatch({ type: 'toShelf' })}
+        />,
+        { orb: true, coach: coach('board') },
+      )
+    case 'set':
+      return scene(
+        <Board
+          profile={profile}
+          stamps={stamps}
+          phrases={phrasesOf(phrases, screen.set)}
+          pending={outbox.pending(accountId).length}
+          notice={stampNotice}
+          title={seoulSet(screen.set)?.name ?? JA.appName}
+          numbered={false}
+          onBack={() => dispatch({ type: 'toBoard' })}
           onOpen={(phrase) => dispatch({ type: 'openPouch', phrase, instant: reducedMotion() })}
           onBook={() => dispatch({ type: 'toBook' })}
         />,
-        { orb: true, coach: coach('board') },
+      )
+    case 'shelf':
+      return scene(
+        <Shelf
+          stamps={stamps}
+          phrases={phrases}
+          onOpen={(set) => dispatch({ type: 'toBook', set })}
+          onBack={() => dispatch({ type: 'toBoard' })}
+        />,
       )
     case 'opening':
       return scene(<Opening onOpened={pouchOpened} />)
@@ -295,8 +338,9 @@ export function App({
         <Card
           phrase={screen.phrase}
           stamp={stamps.find((s) => s.phraseId === screen.phrase.id)}
+          heard={heard?.get(screen.phrase.id) ?? null}
           onSaid={() => dispatch({ type: 'said' })}
-          onBack={() => dispatch({ type: 'toBoard' })}
+          onBack={() => dispatch({ type: 'toSet' })}
         />,
         { coach: coach('card') },
       )
@@ -313,28 +357,38 @@ export function App({
         />,
         { toggle: false, coach: coach('partner') },
       )
-    case 'stamped':
+    case 'stamped': {
+      const set = seoulSet(screen.phrase.set ?? 'hackathon')
       return scene(
         <Stamped
           phrase={screen.phrase}
           profile={profile}
           stamps={stamps}
-          phrases={phrases}
+          phrases={phrasesOf(phrases, set?.code ?? 'hackathon')}
+          note={set && <SetNote set={set} stamps={stamps} phrases={phrases} />}
           onBook={() => dispatch({ type: 'toBook' })}
-          onBoard={() => dispatch({ type: 'toBoard' })}
+          onBoard={() => dispatch({ type: 'toSet' })}
         />,
         { coach: coach('stamped') },
       )
-    case 'book':
+    }
+    case 'book': {
+      const set = seoulSet(screen.set)
+      const name = set?.name ?? JA.appName
       return scene(
         <Book
+          key={screen.set}
           profile={profile}
           stamps={stamps}
-          phrases={phrases}
-          onBack={() => dispatch({ type: 'toBoard' })}
+          phrases={phrasesOf(phrases, screen.set)}
+          title={JA.seoul.bookTitle(name)}
+          coverSeal={<SetSeal code={screen.set} ratio={setProgress(stamps, phrases, screen.set).ratio} label={JA.seoul.seal(name)} />}
+          backLabel={JA.seoul.toShelf}
+          onBack={() => dispatch({ type: 'toShelf' })}
           onTry={(phrase) => dispatch({ type: 'openPouch', phrase, instant: true })}
         />,
         { coach: coach('book') },
       )
+    }
   }
 }
