@@ -42,7 +42,7 @@ backend/
 
 - `users`(id, login_id UNIQUE — 정규화된 값, password_hash, role: judge|spare|team|demo, ja_name NULL, created_at)
 - `stamp_profiles`(user_id PK, animal NULL: tiger|rabbit|magpie|bear, korean_name NULL=미정 · ''=이름 패스 · 한글 1~10자, updated_at) — 내 도장 모양
-- `phrase_sets`(code TEXT PK, name_ja, sort_order, is_active) — 한마디 카테고리. `content/phrase_sets.json`에서 시드. `hackathon`(FE가 씀), `cafe`·`convenience`·`transit`(DB에만, 검수 대기)
+- `phrase_sets`(code TEXT PK, name_ja, sort_order, is_active) — 한마디 카테고리. `content/phrase_sets.json`에서 시드. `hackathon`(MVP), P3 서울편 6개 `sight`·`cafe`·`shopping`·`food`·`convenience`·`transit`(24개, 원어민 검수 대기)
 - `phrases`(id TEXT `q1`…, set_code FK, sort_order, label, ko, kana, ja_meaning, usage_ja, reply_ko, reply_kana, reply_ja, is_active) — `content/phrases.json`에서 시드, 지우지 않고 비활성화
 - `stamps`(user_id, phrase_id, stamped_at) — **PK (user_id, phrase_id)**. 한마디당 도장은 하나. 진행도·완료는 **카테고리별**
 - `name_suggestions`(input_key PK, candidates JSONB, model, created_at) — LLM 이름 후보 캐시

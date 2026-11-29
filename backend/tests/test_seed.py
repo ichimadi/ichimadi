@@ -23,16 +23,16 @@ def snapshot(db):
 
 def test_seed_idempotent(db, tmp_path):
     path = content_at(tmp_path)
-    assert seed(db, path) == (4, 24)
+    assert seed(db, path) == (7, 30)
     first = snapshot(db)
-    assert seed(db, path) == (4, 24)
+    assert seed(db, path) == (7, 30)
     assert snapshot(db) == first
-    codes = ["hackathon", "cafe", "convenience", "transit"]
-    for order, code in enumerate(codes):
+    sizes = {"hackathon": 6, "sight": 5, "cafe": 4, "shopping": 4, "food": 4, "convenience": 3, "transit": 4}
+    for order, (code, size) in enumerate(sizes.items()):
         category = db.get(PhraseSet, code)
         assert category.is_active and category.sort_order == order
         orders = db.scalars(select(Phrase.sort_order).where(Phrase.set_code == code))
-        assert sorted(orders) == list(range(6))
+        assert sorted(orders) == list(range(size))
 
 
 def test_remove_reorder_restore(db, tmp_path):
