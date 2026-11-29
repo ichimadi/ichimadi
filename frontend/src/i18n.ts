@@ -99,6 +99,7 @@ export const JA = {
     meaning: '意味',
     when: '使うとき',
     listen: '▶ 音声で聞く',
+    playing: '♪ 再生中…',
     reply: '相手はこう返すかも',
     said: '言ってみた！相手に見せる',
     backToResult: '← おすすめへ',
@@ -122,7 +123,7 @@ export const JA = {
   map: {
     hint: '地図の上で、福袋を開けよう',
     slot: 'マップ',
-    soon: '（準備中）',
+    soon: '今後のアップデートで追加予定です',
   },
   partner: {
     show: 'この画面を相手に見せてください',

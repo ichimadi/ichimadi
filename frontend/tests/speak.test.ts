@@ -68,3 +68,12 @@ test('한국어 목소리가 있으면 그 목소리를 고른다', () => {
   speakKorean('감사합니다', f.env)
   assert.equal(f.spoken[0].voice, ko)
 })
+
+test('다 읽거나 실패하면 onEnd를 부른다 (버튼의 再生中 표시를 끈다)', () => {
+  const f = fakeEnv()
+  let ended = 0
+  speakKorean('안녕하세요', f.env as any, () => ended++)
+  f.spoken[0].onend()
+  f.spoken[0].onerror()
+  assert.equal(ended, 2)
+})
