@@ -1518,6 +1518,123 @@ ol {
   font-variant-numeric: tabular-nums;
 }
 
+/* P4 맞춤 한마디: 한마디판의 진입 버튼, 진단 3문항, 결과 카드 (DESIGN.md §6) */
+.recommend-open {
+  margin-top: 4px;
+}
+
+.question {
+  display: grid;
+  gap: 8px;
+}
+
+.question-hint {
+  margin-left: 8px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.choices-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.choice {
+  min-height: 52px;
+  min-width: 0;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 8px 6px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+.choice.is-picked {
+  border-color: var(--accent);
+  background: var(--hanji);
+  color: var(--hanji-ink);
+}
+
+.level {
+  display: grid;
+  gap: 4px;
+}
+
+.level-title {
+  font-family: var(--f-mincho);
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.level-no {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.picks {
+  display: grid;
+  gap: 12px;
+}
+
+/* 추천 카드는 한마디 카드와 같은 창호지 상자 */
+.pick {
+  width: 100%;
+  text-align: left;
+  background: var(--hanji);
+  color: var(--hanji-ink);
+  border: 3px solid var(--frame);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 2px;
+  box-shadow: var(--win-lit-glow);
+}
+
+.pick-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--hanji-muted);
+}
+
+.pick-ko {
+  font-family: var(--f-ko-mincho);
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.pick-kana {
+  font-size: 0.85rem;
+  color: var(--hanji-muted);
+}
+
+.pick-ja {
+  font-size: 0.95rem;
+}
+
+.pick-reason {
+  margin-top: 6px;
+  justify-self: start;
+  border: 1.5px solid var(--frame);
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
 /* P3 서울편: 상황 낙관 (붉은 네모 틀 안의 상황 모양, 통한 만큼 아래부터 주색이 찬다). 글자 없음 */
 .sseal {
   display: block;
@@ -1743,4 +1860,33 @@ ol {
   .tome {
     transition: none;
   }
+}
+
+/* P4 진단: 단계 표시, 아는 단어 버튼 */
+.check-step {
+  margin: 0;
+}
+
+.choice.word {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+}
+
+.word-ko {
+  font-family: var(--f-ko-mincho);
+  font-size: 1.05rem;
+}
+
+.word-kana {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--ink-soft, var(--ink));
+}
+
+
+.profile {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  font-weight: 700;
 }

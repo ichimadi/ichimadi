@@ -78,6 +78,7 @@ export function Places({
   onOpen,
   onShelf,
   onMap,
+  onRecommend,
 }: {
   stamps: Stamp[]
   phrases: Phrase[]
@@ -86,6 +87,8 @@ export function Places({
   onOpen: (set: string) => void
   onShelf: () => void
   onMap: () => void
+  /** P4 「わたしに合う一言」. 상황 창 아래 버튼 하나 (첫 도장 흐름은 그대로) */
+  onRecommend: () => void
 }) {
   const sets = activeSets(phrases)
   const progress = sets.map((s) => ({ set: s, ...setProgress(stamps, phrases, s.code) }))
@@ -120,6 +123,9 @@ export function Places({
           </li>
         ))}
       </ol>
+      <button className="btn btn-outline wide recommend-open" type="button" onClick={onRecommend}>
+        {JA.board.recommend}
+      </button>
       <Tabs on="pouch" onMap={onMap} onBook={onShelf} />
     </main>
   )

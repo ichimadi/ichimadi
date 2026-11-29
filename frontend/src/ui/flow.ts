@@ -2,6 +2,7 @@
 // P3 서울편: 한마디판(board)은 상황 고르기, 상황을 누르면 그 상황의 한마디판(set). 도장첩은 상황마다 한 권, 책장(shelf)에서 고른다.
 // 아래 탭 3개: マップ(map) · 福袋(board) · スタンプ帳(shelf).
 import type { FirstScreen, Phrase, Profile, Stamp } from '../core/types.ts'
+import type { Recommendation } from '../core/recommend.ts'
 import { firstScreen } from '../core/session.ts'
 import { phrasesOf, setProgress, VENUE_SET } from '../core/seoul.ts'
 
@@ -12,8 +13,9 @@ export type Screen =
   /** 한 상황의 한마디판 */
   | { kind: 'set'; set: string }
   | { kind: 'opening'; phrase: Phrase }
-  | { kind: 'card'; phrase: Phrase }
-  | { kind: 'partner'; phrase: Phrase }
+  /** from: 맞춤 한마디(P4) 결과에서 열었으면 그 결과. 카드에서 뒤로 가면 결과로 돌아간다 */
+  | { kind: 'card'; phrase: Phrase; from?: Recommendation }
+  | { kind: 'partner'; phrase: Phrase; from?: Recommendation }
   | { kind: 'stamped'; phrase: Phrase }
   /** 도장첩 책장 */
   | { kind: 'shelf' }
@@ -21,6 +23,9 @@ export type Screen =
   | { kind: 'map' }
   /** 한 상황의 도장첩 */
   | { kind: 'book'; set: string; closed: boolean }
+  /** P4 레벨 진단 2단계 → 결과(추천 1~3개). 홈(상황 고르기)의 버튼으로만 들어온다 (첫 진입 흐름에는 없다) */
+  | { kind: 'check' }
+  | { kind: 'recommended'; result: Recommendation }
 
 /**
  * phrases는 로그인 직후 받아 둔 한마디. 카드는 여기서만 읽으므로 네트워크를 기다리지 않는다.
@@ -64,6 +69,14 @@ export type Event =
   | { type: 'toMap' }
   /** set이 없으면 지금 한마디(또는 상황)의 도장첩 */
   | { type: 'toBook'; set?: string }
+  /** 홈의 「わたしに合う一言」, 결과 화면의 「もう一度答える」 */
+  | { type: 'openCheck' }
+  /** 진단 답으로 추천표에서 찾은 결과 */
+  | { type: 'recommendReady'; result: Recommendation }
+  /** 결과의 추천 카드를 눌렀다. 복주머니 없이 바로 카드 */
+  | { type: 'openRecommended'; phrase: Phrase }
+  /** 결과에서 연 카드의 「← おすすめへ」 */
+  | { type: 'toResult' }
   | { type: 'closeBook' }
   | { type: 'openBook' }
   | { type: 'signOut' }
@@ -95,13 +108,17 @@ function currentSet(s: Screen): string | undefined {
   }
 }
 
-/** 뒤로 가기로 한 단계 돌아갈 화면. 카드·도장→상황 한마디판, 상대방→카드, 도장첩→책장, 책장·マップ·상황 한마디판→상황 고르기 */
+/** 맞춤 한마디 결과에서 왔으면 그 표시를 다음 화면에도 넘긴다 (없으면 칸을 만들지 않는다) */
+const keepFrom = (from: Recommendation | undefined) => (from ? { from } : {})
+
+/** 뒤로 가기로 한 단계 돌아갈 화면. 카드(결과에서 왔으면 결과)·도장→상황 한마디판, 상대방→카드, 도장첩→책장, 책장·マップ·상황 한마디판→상황 고르기 */
 function backFrom(s: Screen): Screen {
   switch (s.kind) {
     case 'partner':
-      return { kind: 'card', phrase: s.phrase }
-    case 'opening':
+      return { kind: 'card', phrase: s.phrase, ...keepFrom(s.from) }
     case 'card':
+      return s.from ? { kind: 'recommended', result: s.from } : setScreenOf(s.phrase)
+    case 'opening':
     case 'stamped':
       return setScreenOf(s.phrase)
     case 'book':
@@ -109,6 +126,8 @@ function backFrom(s: Screen): Screen {
     case 'set':
     case 'shelf':
     case 'map':
+    case 'check':
+    case 'recommended':
       return { kind: 'board' }
     default:
       return s
@@ -149,9 +168,9 @@ export function reduce(state: State, e: Event): State {
     case 'pouchOpened':
       return s.kind === 'opening' ? go({ kind: 'card', phrase: s.phrase }) : state
     case 'said':
-      return s.kind === 'card' ? go({ kind: 'partner', phrase: s.phrase }) : state
+      return s.kind === 'card' ? go({ kind: 'partner', phrase: s.phrase, ...keepFrom(s.from) }) : state
     case 'again':
-      return s.kind === 'partner' ? go({ kind: 'card', phrase: s.phrase }) : state
+      return s.kind === 'partner' ? go({ kind: 'card', phrase: s.phrase, ...keepFrom(s.from) }) : state
     case 'stamped': {
       if (s.kind !== 'partner') return state
       const has = state.stamps.some((st) => st.phraseId === s.phrase.id)
@@ -159,7 +178,7 @@ export function reduce(state: State, e: Event): State {
       return { ...state, stamps, stampNotice: null, screen: { kind: 'stamped', phrase: s.phrase } }
     }
     case 'toBoard':
-      return s.kind === 'set' || s.kind === 'shelf' || s.kind === 'map' ? go({ kind: 'board' }) : state
+      return ['set', 'shelf', 'map', 'check', 'recommended'].includes(s.kind) ? go({ kind: 'board' }) : state
     case 'toSet': {
       if (s.kind !== 'card' && s.kind !== 'stamped' && s.kind !== 'book') return state
       const set = currentSet(s)
@@ -174,6 +193,14 @@ export function reduce(state: State, e: Event): State {
       const set = e.set ?? currentSet(s)
       return set && phrasesOf(state.phrases, set).length > 0 ? go({ kind: 'book', set, closed: false }) : state
     }
+    case 'openCheck':
+      return s.kind === 'board' || s.kind === 'recommended' ? go({ kind: 'check' }) : state
+    case 'recommendReady':
+      return s.kind === 'check' ? go({ kind: 'recommended', result: e.result }) : state
+    case 'openRecommended':
+      return s.kind === 'recommended' ? go({ kind: 'card', phrase: e.phrase, from: s.result }) : state
+    case 'toResult':
+      return s.kind === 'card' && s.from ? go({ kind: 'recommended', result: s.from }) : state
     case 'closeBook':
       return s.kind === 'book' && setProgress(state.stamps, state.phrases, s.set).complete ? go({ ...s, closed: true }) : state
     case 'openBook':
