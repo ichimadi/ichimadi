@@ -1,0 +1,42 @@
+@baseUrl = http://localhost:8000
+
+### P4 recommended phrases: level 1 traveler going to a cafe (source=rule when GEMINI_API_KEY is absent)
+POST {{baseUrl}}/api/recommendations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"hangul": 0, "korean": 0, "places": ["cafe"]}
+
+### Level 3, two places (picks alternate between cafe and transit)
+POST {{baseUrl}}/api/recommendations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"hangul": 2, "korean": 2, "places": ["cafe", "transit"]}
+
+### No place selected
+POST {{baseUrl}}/api/recommendations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"hangul": 1, "korean": 1, "places": []}
+
+### Unknown place: 422 invalid_places
+POST {{baseUrl}}/api/recommendations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"hangul": 0, "korean": 0, "places": ["seoul_tower"]}
+
+### Out-of-range answer: 422 validation_error
+POST {{baseUrl}}/api/recommendations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"hangul": 3, "korean": 0, "places": []}
+
+### Without token: 401
+POST {{baseUrl}}/api/recommendations
+Content-Type: application/json
+
+{"hangul": 0, "korean": 0, "places": []}

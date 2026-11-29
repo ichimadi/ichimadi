@@ -7,7 +7,7 @@
 - Python 3.12, FastAPI, Pydantic v2, pydantic-settings
 - PostgreSQL 16, SQLAlchemy 2.0 (동기, psycopg 3), Alembic
 - 인증: PyJWT(HS256), bcrypt
-- LLM: `google-genai` (Gemini Flash, 한국식 이름 후보에만 사용. ADR-004)
+- LLM: `google-genai` (Gemini Flash, 한국식 이름 후보(ADR-004)와 P4 한마디 **선택**(ADR-006)에만 사용)
 - 테스트: pytest + httpx(`TestClient`). 린트·포맷: ruff
 - 의존성 관리: uv (`pyproject.toml`, `uv.lock`). 새 의존성은 추가하기 전에 물어본다.
 
@@ -19,15 +19,16 @@ backend/
 │  ├─ main.py          # FastAPI 앱, 라우터 등록, 에러 핸들러, CORS
 │  ├─ core/            # config.py(설정), security.py(JWT·bcrypt), normalize.py(정규화), errors.py
 │  ├─ db.py            # 엔진, 세션, get_db 의존성
-│  ├─ deps.py          # get_current_user, get_name_generator
+│  ├─ deps.py          # get_current_user, get_name_generator, get_phrase_picker
 │  ├─ models/          # user, stamp_profile, phrase_set, phrase, stamp, name_suggestion
 │  ├─ schemas/         # Pydantic 요청·응답 모델 (Swagger 예시 포함)
-│  ├─ routers/         # health, auth, me(+summary 마이페이지), stamps, phrases, names
+│  ├─ routers/         # health, auth, me(+summary 마이페이지), stamps, phrases, names, recommendations(P4)
 │  ├─ services/        # 비즈니스 로직 (라우터는 얇게)
-│  └─ llm/             # NameGenerator 인터페이스와 Gemini 구현 (호출만, 검증은 services)
+│  └─ llm/             # NameGenerator·PhrasePicker 인터페이스와 Gemini 구현 (호출만, 검증은 services)
 ├─ alembic/            # 마이그레이션
 ├─ scripts/            # create_accounts.py, reset.py, seed.py, export_openapi.py
 ├─ http/               # 수동 테스트용 .http 파일
+├─ evals/              # 실제 LLM 품질 측정 (p4_recommend: 페르소나 케이스, 리포트는 docs/evals/)
 └─ tests/
 ```
 
@@ -35,7 +36,7 @@ backend/
 
 - 구성 계획: `docs/design/backend-architecture.md` · ERD: `docs/design/erd.md` · API 명세: `docs/design/api.md`
 - 구현 작업 목록(T1~T6, 파일·규칙·테스트·완료 조건): `docs/design/backend-tasks.md`
-- 결정: `docs/adr/ADR-001`(API를 FE `Store`에 맞춤), `ADR-002`(데이터 모델), `ADR-003`(한마디 카테고리·API), `ADR-004`(LLM 이름 추천)
+- 결정: `docs/adr/ADR-001`(API를 FE `Store`에 맞춤), `ADR-002`(데이터 모델), `ADR-003`(한마디 카테고리·API), `ADR-004`(LLM 이름 추천), `ADR-006`(P4 추천: LLM은 고르기만, 실패하면 규칙)
 - 보류: H-1 `stamped_at`을 FE 시각으로 받을지, H-2 retry(attempts) 기록, H-3 `hackathon` 외 카테고리 콘텐츠(초안을 DB에만 넣음, 일본어 검수 대기). 정해지기 전에는 구현하지 않는다
 
 ## 데이터 모델 핵심
@@ -58,8 +59,8 @@ backend/
 - 인증은 `HTTPBearer` 기반 `get_current_user` 의존성으로 한다. JWT 만료는 72시간(행사 기간을 덮도록).
 - 회원가입·관리자용 API는 만들지 않는다. 계정 발급과 리셋은 `scripts/`에서만 한다.
 - 비밀번호, 토큰, 계정 CSV 내용, 일본어 이름, LLM 응답 원문을 로그로 남기지 않는다.
-- LLM은 이름 후보에만 쓴다. 한마디 문장은 생성하지 않는다. LLM 출력은 서버가 검증한 뒤에만 저장·반환하고, 실패하면 503 `name_suggest_unavailable`(FE가 `temporaryNameGenerator`로 대비). 입력은 성+이름 전체, 출력은 FE `NameCandidate`와 같은 `{name, note}`.
-- 테스트에서 실제 LLM을 부르지 않는다. `get_name_generator`를 가짜 구현으로 바꾼다.
+- LLM은 이름 후보와 P4 한마디 선택에만 쓴다. 한마디 문장은 생성하지 않는다. P4는 후보 id와 `reason_code`만 받고, 실패하면 규칙 추천으로 200(`source: "rule"`)을 준다(ADR-006). LLM 출력은 서버가 검증한 뒤에만 저장·반환하고, 실패하면 503 `name_suggest_unavailable`(FE가 `temporaryNameGenerator`로 대비). 입력은 성+이름 전체, 출력은 FE `NameCandidate`와 같은 `{name, note}`.
+- 테스트에서 실제 LLM을 부르지 않는다. `get_name_generator`·`get_phrase_picker`를 가짜 구현으로 바꾼다. 실제 모델 측정은 `evals/`에서만 한다.
 - `frontend/`의 파일은 수정하지 않는다. 계약을 바꿔야 하면 무엇을 바꿀지 먼저 제안한다.
 
 ## 엔드포인트를 추가하거나 바꿨을 때
