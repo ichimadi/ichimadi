@@ -18,8 +18,9 @@
 1. GCP VM 1대(서울, e2-small, Ubuntu 24.04)에 `web`(Caddy + 프론트 빌드 결과), `api`(FastAPI), `db`(PostgreSQL 16)를 `compose.prod.yml`로 함께 올린다.
 2. 주소는 하나(`https://34-47-91-94.sslip.io`)다. Caddy가 `/api/*`는 `api:8000`으로 넘기고, 나머지는 프론트 화면을 돌려준다(SPA fallback). 프론트와 API가 같은 주소라 CORS가 필요 없다.
 3. HTTPS 인증서는 Caddy가 Let's Encrypt로 자동 발급한다. 도메인은 IP 기반 무료 주소(sslip.io)를 쓴다.
-4. `dev`에 머지되면 GitHub Actions가 이미지 2개(`ichimadi-api`, `ichimadi-web`)를 같은 커밋 태그로 GHCR에 올리고, SSH로 VM에 배포한 뒤 실제 주소로 화면과 `/api/health`를 확인한다.
+4. `main`(서비스 브랜치)에 머지되면 GitHub Actions가 이미지 2개(`ichimadi-api`, `ichimadi-web`)를 같은 커밋 태그로 GHCR에 올리고, SSH로 VM에 배포한 뒤 실제 주소로 화면과 `/api/health`를 확인한다.
 5. 마이그레이션(`alembic upgrade head`)과 시드(`scripts.seed`)는 배포 스크립트가 API 재시작 전에 실행한다.
+6. (11/29 변경) 배포 브랜치를 `dev`에서 `main`으로 옮겼다. `dev`는 확장 기능 개발용이라 배포하지 않는다.
 
 ## 검토한 대안
 
