@@ -1,0 +1,1246 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "thinking": "minimal",
+ "summary": {
+  "llm_runs": 36,
+  "llm_pass": [
+   36,
+   36
+  ],
+  "llm_checks": {
+   "valid": [
+    36,
+    36
+   ],
+   "place": [
+    36,
+    36
+   ],
+   "level1_short": [
+    18,
+    18
+   ],
+   "level3_longer": [
+    9,
+    9
+   ]
+  },
+  "served_pass": [
+   36,
+   36
+  ],
+  "rule_pass": [
+   12,
+   12
+  ],
+  "rule_checks": {
+   "valid": [
+    12,
+    12
+   ],
+   "place": [
+    12,
+    12
+   ],
+   "level1_short": [
+    6,
+    6
+   ],
+   "level3_longer": [
+    3,
+    3
+   ]
+  },
+  "consistency": 0.7138888888888889,
+  "identical_cases": 3,
+  "latency_median_ms": 1340.5,
+  "latency_max_ms": 1690,
+  "errors": {},
+  "rate_limited_retries": 0,
+  "reasons": {
+   "place_match": 61,
+   "reply_simple": 17,
+   "next_step": 12,
+   "short_easy": 18
+  }
+ },
+ "cases": [
+  {
+   "id": "p01",
+   "persona": "20대 여성, K-POP 팬, 4회 이상 재방문, 한글은 조금 읽음, 카페·편의점 투어",
+   "hangul": 1,
+   "korean": 1,
+   "places": [
+    "cafe",
+    "convenience"
+   ],
+   "level": 2,
+   "rule": {
+    "ids": [
+     "cafe6",
+     "cvs1",
+     "cafe3"
+    ],
+    "checks": {
+     "valid": true,
+     "place": true
+    }
+   },
+   "llm": [
+    {
+     "ids": [
+      "cafe2",
+      "cvs4",
+      "cvs6"
+     ],
+     "reasons": [
+      "place_match",
+      "place_match",
+      "reply_simple"
+     ],
+     "latency_ms": 1656,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true
+     }
+    },
+    {
+     "ids": [
+      "cafe2",
+      "cvs4",
+      "cafe5"
+     ],
+     "reasons": [
+      "place_match",
+      "place_match",
+      "reply_simple"
+     ],
+     "latency_ms": 1270,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true
+     }
+    },
+    {
+     "ids": [
+      "cafe2",
+      "cvs3",
+      "cafe5"
+     ],
+     "reasons": [
+      "place_match",
+      "place_match",
+      "next_step"
+     ],
+     "latency_ms": 1237,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "p02",
+   "persona": "20대 여성, 첫 방문, 친구와 2박 3일 식도락 여행, 한글 못 읽음",
+   "hangul": 0,
+   "korean": 0,
+   "places": [
+    "cafe"
+   ],
+   "level": 1,
+   "rule": {
+    "ids": [
+     "cafe3",
+     "cafe6",
+     "cafe1"
+    ],
+    "checks": {
+     "valid": true,
+     "place": true,
+     "level1_short": true
+    }
+   },
+   "llm": [
+    {
+     "ids": [
+      "cafe4",
+      "cafe3",
+      "cvs5"
+     ],
+     "reasons": [
+      "place_match",
+      "short_easy",
+      "reply_simple"
+     ],
+     "latency_ms": 1478,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     }
+    },
+    {
+     "ids": [
+      "cafe4",
+      "cafe3",
+      "cafe6"
+     ],
+     "reasons": [
+      "place_match",
+      "short_easy",
+      "reply_simple"
+     ],
+     "latency_ms": 1503,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     }
+    },
+    {
+     "ids": [
+      "cafe4",
+      "cafe3",
+      "cafe6"
+     ],
+     "reasons": [
+      "place_match",
+      "short_easy",
+      "place_match"
+     ],
+     "latency_ms": 1548,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "p03",
+   "persona": "20대 남성, 첫 방문, 대학 친구들과 지하철로 이동, 한글 못 읽음",
+   "hangul": 0,
+   "korean": 0,
+   "places": [
+    "convenience",
+    "transit"
+   ],
+   "level": 1,
+   "rule": {
+    "ids": [
+     "cvs4",
+     "transit3",
+     "cvs5"
+    ],
+    "checks": {
+     "valid": true,
+     "place": true,
+     "level1_short": true
+    }
+   },
+   "llm": [
+    {
+     "ids": [
+      "cvs4",
+      "cvs5",
+      "transit3"
+     ],
+     "reasons": [
+      "short_easy",
+      "place_match",
+      "reply_simple"
+     ],
+     "latency_ms": 1342,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     }
+    },
+    {
+     "ids": [
+      "cvs4",
+      "cvs5",
+      "transit3"
+     ],
+     "reasons": [
+      "short_easy",
+      "place_match",
+      "reply_simple"
+     ],
+     "latency_ms": 1457,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     }
+    },
+    {
+     "ids": [
+      "cvs4",
+      "cvs5",
+      "transit3"
+     ],
+     "reasons": [
+      "short_easy",
+      "place_match",
+      "reply_simple"
+     ],
+     "latency_ms": 1427,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "p04",
+   "persona": "20대 여성, 드라마 팬, 2~3회 재방문, 한글 읽음, 카페와 지하철 이동",
+   "hangul": 2,
+   "korean": 1,
+   "places": [
+    "cafe",
+    "transit"
+   ],
+   "level": 3,
+   "rule": {
+    "ids": [
+     "cafe5",
+     "transit1",
+     "cafe2"
+    ],
+    "checks": {
+     "valid": true,
+     "place": true,
+     "level3_longer": true
+    }
+   },
+   "llm": [
+    {
+     "ids": [
+      "cafe1",
+      "cafe2",
+      "transit2"
+     ],
+     "reasons": [
+      "place_match",
+      "next_step",
+      "place_match"
+     ],
+     "latency_ms": 1339,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level3_longer": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level3_longer": true
+     }
+    },
+    {
+     "ids": [
+      "cafe1",
+      "cafe2",
+      "transit2"
+     ],
+     "reasons": [
+      "place_match",
+      "next_step",
+      "place_match"
+     ],
+     "latency_ms": 1016,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level3_longer": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level3_longer": true
+     }
+    },
+    {
+     "ids": [
+      "cafe1",
+      "cafe5",
+      "transit2"
+     ],
+     "reasons": [
+      "place_match",
+      "next_step",
+      "place_match"
+     ],
+     "latency_ms": 1563,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level3_longer": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level3_longer": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "p05",
+   "persona": "30대 커플(여성이 앱 사용), 첫 방문, 3박 4일, 한글 못 읽음",
+   "hangul": 0,
+   "korean": 0,
+   "places": [
+    "cafe",
+    "transit"
+   ],
+   "level": 1,
+   "rule": {
+    "ids": [
+     "cafe3",
+     "transit3",
+     "cafe6"
+    ],
+    "checks": {
+     "valid": true,
+     "place": true,
+     "level1_short": true
+    }
+   },
+   "llm": [
+    {
+     "ids": [
+      "cafe4",
+      "transit3",
+      "cafe3"
+     ],
+     "reasons": [
+      "place_match",
+      "place_match",
+      "short_easy"
+     ],
+     "latency_ms": 1316,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     }
+    },
+    {
+     "ids": [
+      "cafe4",
+      "transit3",
+      "transit4"
+     ],
+     "reasons": [
+      "place_match",
+      "place_match",
+      "short_easy"
+     ],
+     "latency_ms": 1625,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     }
+    },
+    {
+     "ids": [
+      "cafe4",
+      "transit3",
+      "transit4"
+     ],
+     "reasons": [
+      "place_match",
+      "place_match",
+      "short_easy"
+     ],
+     "latency_ms": 1236,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "p06",
+   "persona": "30대 여성, 4회 이상 재방문, 한국어 공부 중, 간단한 회화 가능",
+   "hangul": 2,
+   "korean": 2,
+   "places": [
+    "cafe",
+    "convenience"
+   ],
+   "level": 3,
+   "rule": {
+    "ids": [
+     "cafe5",
+     "cvs2",
+     "cafe2"
+    ],
+    "checks": {
+     "valid": true,
+     "place": true,
+     "level3_longer": true
+    }
+   },
+   "llm": [
+    {
+     "ids": [
+      "cafe2",
+      "cafe5",
+      "cvs2"
+     ],
+     "reasons": [
+      "place_match",
+      "next_step",
+      "place_match"
+     ],
+     "latency_ms": 1499,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level3_longer": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level3_longer": true
+     }
+    },
+    {
+     "ids": [
+      "cafe1",
+      "cvs2",
+      "cafe2"
+     ],
+     "reasons": [
+      "place_match",
+      "place_match",
+      "next_step"
+     ],
+     "latency_ms": 1162,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level3_longer": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level3_longer": true
+     }
+    },
+    {
+     "ids": [
+      "cafe2",
+      "cafe5",
+      "cvs2"
+     ],
+     "reasons": [
+      "place_match",
+      "next_step",
+      "place_match"
+     ],
+     "latency_ms": 1266,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level3_longer": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level3_longer": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "p07",
+   "persona": "40대 여성, 4회 이상 재방문, 드라마로 조금 앎, 한글 조금, 하루 종일 돌아다님",
+   "hangul": 1,
+   "korean": 1,
+   "places": [
+    "cafe",
+    "convenience",
+    "transit"
+   ],
+   "level": 2,
+   "rule": {
+    "ids": [
+     "cafe6",
+     "cvs1",
+     "transit3"
+    ],
+    "checks": {
+     "valid": true,
+     "place": true
+    }
+   },
+   "llm": [
+    {
+     "ids": [
+      "cafe2",
+      "cvs6",
+      "transit2"
+     ],
+     "reasons": [
+      "place_match",
+      "place_match",
+      "place_match"
+     ],
+     "latency_ms": 1314,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true
+     }
+    },
+    {
+     "ids": [
+      "cafe2",
+      "cvs6",
+      "transit2"
+     ],
+     "reasons": [
+      "place_match",
+      "place_match",
+      "place_match"
+     ],
+     "latency_ms": 1095,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true
+     }
+    },
+    {
+     "ids": [
+      "cafe2",
+      "cvs4",
+      "transit2"
+     ],
+     "reasons": [
+      "place_match",
+      "place_match",
+      "place_match"
+     ],
+     "latency_ms": 1472,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "p08",
+   "persona": "40대 여성, 4회 이상 재방문, 한글 읽음, 드라마로 조금 앎, 편의점 위주",
+   "hangul": 2,
+   "korean": 1,
+   "places": [
+    "convenience"
+   ],
+   "level": 3,
+   "rule": {
+    "ids": [
+     "cvs2",
+     "cvs6",
+     "cvs1"
+    ],
+    "checks": {
+     "valid": true,
+     "place": true,
+     "level3_longer": true
+    }
+   },
+   "llm": [
+    {
+     "ids": [
+      "cvs2",
+      "cvs1",
+      "cvs6"
+     ],
+     "reasons": [
+      "place_match",
+      "next_step",
+      "reply_simple"
+     ],
+     "latency_ms": 1690,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level3_longer": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level3_longer": true
+     }
+    },
+    {
+     "ids": [
+      "cvs2",
+      "cvs1",
+      "cvs6"
+     ],
+     "reasons": [
+      "place_match",
+      "next_step",
+      "reply_simple"
+     ],
+     "latency_ms": 1222,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level3_longer": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level3_longer": true
+     }
+    },
+    {
+     "ids": [
+      "cvs2",
+      "cvs6",
+      "cvs1"
+     ],
+     "reasons": [
+      "place_match",
+      "next_step",
+      "reply_simple"
+     ],
+     "latency_ms": 1488,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level3_longer": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level3_longer": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "p09",
+   "persona": "50대 남성, 첫 방문, 한글 못 읽고 한국어 모름, 편의점과 택시",
+   "hangul": 0,
+   "korean": 0,
+   "places": [
+    "convenience",
+    "transit"
+   ],
+   "level": 1,
+   "rule": {
+    "ids": [
+     "cvs4",
+     "transit3",
+     "cvs5"
+    ],
+    "checks": {
+     "valid": true,
+     "place": true,
+     "level1_short": true
+    }
+   },
+   "llm": [
+    {
+     "ids": [
+      "cvs4",
+      "cvs5",
+      "transit3"
+     ],
+     "reasons": [
+      "short_easy",
+      "place_match",
+      "reply_simple"
+     ],
+     "latency_ms": 1425,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     }
+    },
+    {
+     "ids": [
+      "cvs4",
+      "cvs5",
+      "transit3"
+     ],
+     "reasons": [
+      "short_easy",
+      "place_match",
+      "reply_simple"
+     ],
+     "latency_ms": 1236,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     }
+    },
+    {
+     "ids": [
+      "cvs4",
+      "cvs5",
+      "transit3"
+     ],
+     "reasons": [
+      "short_easy",
+      "place_match",
+      "place_match"
+     ],
+     "latency_ms": 1249,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "p10",
+   "persona": "50대 여성, 4회 이상 재방문, 드라마 팬, 한글은 못 읽음, 카페·편의점",
+   "hangul": 0,
+   "korean": 1,
+   "places": [
+    "cafe",
+    "convenience"
+   ],
+   "level": 1,
+   "rule": {
+    "ids": [
+     "cafe3",
+     "cvs4",
+     "cafe6"
+    ],
+    "checks": {
+     "valid": true,
+     "place": true,
+     "level1_short": true
+    }
+   },
+   "llm": [
+    {
+     "ids": [
+      "cafe4",
+      "cvs4",
+      "cvs5"
+     ],
+     "reasons": [
+      "short_easy",
+      "place_match",
+      "reply_simple"
+     ],
+     "latency_ms": 1470,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     }
+    },
+    {
+     "ids": [
+      "cafe4",
+      "cafe3",
+      "cvs4"
+     ],
+     "reasons": [
+      "short_easy",
+      "place_match",
+      "reply_simple"
+     ],
+     "latency_ms": 1368,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     }
+    },
+    {
+     "ids": [
+      "cafe4",
+      "cvs4",
+      "cvs5"
+     ],
+     "reasons": [
+      "short_easy",
+      "place_match",
+      "reply_simple"
+     ],
+     "latency_ms": 1138,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "p11",
+   "persona": "40대 남성, 해커톤 심사로 첫 방문, 한글 못 읽음, 행사장만",
+   "hangul": 0,
+   "korean": 0,
+   "places": [
+    "hackathon"
+   ],
+   "level": 1,
+   "rule": {
+    "ids": [
+     "q1",
+     "q3",
+     "q2"
+    ],
+    "checks": {
+     "valid": true,
+     "place": true,
+     "level1_short": true
+    }
+   },
+   "llm": [
+    {
+     "ids": [
+      "q1",
+      "q3",
+      "q6"
+     ],
+     "reasons": [
+      "place_match",
+      "short_easy",
+      "reply_simple"
+     ],
+     "latency_ms": 1417,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     }
+    },
+    {
+     "ids": [
+      "q6",
+      "q5",
+      "q1"
+     ],
+     "reasons": [
+      "short_easy",
+      "place_match",
+      "reply_simple"
+     ],
+     "latency_ms": 1145,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     }
+    },
+    {
+     "ids": [
+      "q1",
+      "q3",
+      "q6"
+     ],
+     "reasons": [
+      "place_match",
+      "place_match",
+      "short_easy"
+     ],
+     "latency_ms": 1290,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true,
+      "level1_short": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "p12",
+   "persona": "30대 남성, 해커톤 참가팀 멘토, 재방문, 한글 조금·K-POP 조금, 행사장과 카페",
+   "hangul": 1,
+   "korean": 1,
+   "places": [
+    "hackathon",
+    "cafe"
+   ],
+   "level": 2,
+   "rule": {
+    "ids": [
+     "q5",
+     "cafe6",
+     "q6"
+    ],
+    "checks": {
+     "valid": true,
+     "place": true
+    }
+   },
+   "llm": [
+    {
+     "ids": [
+      "q1",
+      "cafe1",
+      "q4"
+     ],
+     "reasons": [
+      "place_match",
+      "place_match",
+      "next_step"
+     ],
+     "latency_ms": 1051,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true
+     }
+    },
+    {
+     "ids": [
+      "cafe1",
+      "q1",
+      "cafe6"
+     ],
+     "reasons": [
+      "place_match",
+      "place_match",
+      "place_match"
+     ],
+     "latency_ms": 1436,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true
+     }
+    },
+    {
+     "ids": [
+      "q1",
+      "cafe1",
+      "q2"
+     ],
+     "reasons": [
+      "place_match",
+      "place_match",
+      "next_step"
+     ],
+     "latency_ms": 1119,
+     "error": null,
+     "rate_limited_retries": 0,
+     "checks": {
+      "valid": true,
+      "place": true
+     },
+     "served_checks": {
+      "valid": true,
+      "place": true
+     }
+    }
+   ]
+  }
+ ]
+}

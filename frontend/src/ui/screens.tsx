@@ -440,17 +440,20 @@ export function Card({
   heard = null,
   onSaid,
   onBack,
+  backLabel = JA.card.back,
 }: {
   phrase: Phrase
   stamp?: Stamp
   heard?: number | null
   onSaid: () => void
   onBack: () => void
+  /** 맞춤 한마디 결과에서 열었으면 「← おすすめへ」 */
+  backLabel?: string
 }) {
   return (
     <main className="page stack">
       <button className="link back" type="button" onClick={onBack}>
-        {JA.card.back}
+        {backLabel}
       </button>
       {stamp && <p className="card-done">{JA.card.done(formatStampTime(stamp.at))}</p>}
       {heard !== null && heard > 0 && <p className="heard">{JA.card.heard(heard)}</p>}

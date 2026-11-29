@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import type { HeardSource, NameGenerator, PhraseSource, Store } from '../core/types.ts'
 import { phrasesOf, seoulSet, setProgress } from '../core/seoul.ts'
+import { recommend } from '../core/recommend.ts'
+import { RECOMMEND_TABLE } from '../data/recommendations.ts'
 import { errorMessage } from '../api/client.ts'
 import { withPending, type StampOutbox } from '../api/stampOutbox.ts'
 import type { LoginHash } from '../core/loginHash.ts'
@@ -14,6 +16,7 @@ import { Eaves, Sky, ThemeToggle } from './hanok.tsx'
 import { Coach, GUIDES, type GuideKey } from './coach.tsx'
 import { Board, Book, Card, Landing, LoadFailed, Loading, Login, Opening, Partner, Setup, Stamped } from './screens.tsx'
 import { Places, SetNote, SetSeal, Shelf } from './seoul.tsx'
+import { Check, Recommended } from './recommend.tsx'
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
@@ -266,6 +269,8 @@ export function App({
 
   const { accountId, profile, stamps, phrases, screen, stampNotice } = state
 
+  const openCheck = () => dispatch({ type: 'openCheck' })
+
   const saveProfile = async (next: typeof profile) => {
     try {
       await store.saveProfile(accountId, next)
@@ -304,6 +309,7 @@ export function App({
           notice={stampNotice}
           onOpen={(set) => dispatch({ type: 'openSet', set })}
           onShelf={() => dispatch({ type: 'toShelf' })}
+          onRecommend={openCheck}
         />,
         { orb: true, coach: coach('board') },
       )
@@ -331,6 +337,24 @@ export function App({
           onBack={() => dispatch({ type: 'toBoard' })}
         />,
       )
+    case 'check':
+      return scene(
+        <Check
+          onBack={() => dispatch({ type: 'toBoard' })}
+          // 추천표(번들)에서 찾으므로 네트워크를 기다리지 않는다 (ADR-006)
+          onSubmit={(answers) => dispatch({ type: 'recommendReady', result: recommend(answers, phrases, RECOMMEND_TABLE) })}
+        />,
+      )
+    case 'recommended':
+      return scene(
+        <Recommended
+          result={screen.result}
+          stamps={stamps}
+          onOpen={(phrase) => dispatch({ type: 'openRecommended', phrase })}
+          onRetry={openCheck}
+          onBack={() => dispatch({ type: 'toBoard' })}
+        />,
+      )
     case 'opening':
       return scene(<Opening onOpened={pouchOpened} />)
     case 'card':
@@ -340,7 +364,8 @@ export function App({
           stamp={stamps.find((s) => s.phraseId === screen.phrase.id)}
           heard={heard?.get(screen.phrase.id) ?? null}
           onSaid={() => dispatch({ type: 'said' })}
-          onBack={() => dispatch({ type: 'toSet' })}
+          onBack={() => dispatch(screen.from ? { type: 'toResult' } : { type: 'toSet' })}
+          backLabel={screen.from ? JA.card.backToResult : undefined}
         />,
         { coach: coach('card') },
       )
