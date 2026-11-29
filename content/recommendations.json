@@ -1,14 +1,411 @@
 {
-  "status": "draft: 규칙으로 채운 초안. Gemini 3회 선택 + 사람 확인으로 교체 예정 (ADR-006)",
-  "rows": [
-    { "skill": 0, "intent": 0, "place": null, "picks": [{ "phrase_id": "q1", "reason_code": "short_easy" }] },
-    { "skill": 0, "intent": 1, "place": null, "picks": [{ "phrase_id": "q1", "reason_code": "short_easy" }, { "phrase_id": "q6", "reason_code": "reply_simple" }] },
-    { "skill": 0, "intent": 2, "place": null, "picks": [{ "phrase_id": "q1", "reason_code": "short_easy" }, { "phrase_id": "q6", "reason_code": "reply_simple" }, { "phrase_id": "q3", "reason_code": "next_step" }] },
-    { "skill": 1, "intent": 0, "place": null, "picks": [{ "phrase_id": "q3", "reason_code": "short_easy" }] },
-    { "skill": 1, "intent": 1, "place": null, "picks": [{ "phrase_id": "q3", "reason_code": "short_easy" }, { "phrase_id": "q2", "reason_code": "next_step" }] },
-    { "skill": 1, "intent": 2, "place": null, "picks": [{ "phrase_id": "q3", "reason_code": "short_easy" }, { "phrase_id": "q2", "reason_code": "next_step" }, { "phrase_id": "q5", "reason_code": "reply_simple" }] },
-    { "skill": 2, "intent": 0, "place": null, "picks": [{ "phrase_id": "q2", "reason_code": "next_step" }] },
-    { "skill": 2, "intent": 1, "place": null, "picks": [{ "phrase_id": "q2", "reason_code": "next_step" }, { "phrase_id": "q4", "reason_code": "next_step" }] },
-    { "skill": 2, "intent": 2, "place": null, "picks": [{ "phrase_id": "q2", "reason_code": "next_step" }, { "phrase_id": "q4", "reason_code": "next_step" }, { "phrase_id": "q3", "reason_code": "next_step" }] }
-  ]
+ "status": "draft: 사람이 규칙으로 고른 초안. Gemini 선택 + 일본어 검수로 확정 예정 (ADR-006)",
+ "about": "place: 진단 ① 목적에서 정한 세트(グルメ・カフェ→cafe, ショッピング・コスメ→convenience). 美容·K-POP은 null(교통·카페·편의점 섞음). picks는 쉬운 것부터. transit4(여기 앉으세요)는 여행자가 먼저 할 말이 아니라 뺐다",
+ "rows": [
+  {
+   "skill": 0,
+   "intent": 0,
+   "place": "cafe",
+   "picks": [
+    {
+     "phrase_id": "cafe3",
+     "reason_code": "reply_simple"
+    }
+   ]
+  },
+  {
+   "skill": 0,
+   "intent": 1,
+   "place": "cafe",
+   "picks": [
+    {
+     "phrase_id": "cafe3",
+     "reason_code": "reply_simple"
+    },
+    {
+     "phrase_id": "cafe6",
+     "reason_code": "short_easy"
+    }
+   ]
+  },
+  {
+   "skill": 0,
+   "intent": 2,
+   "place": "cafe",
+   "picks": [
+    {
+     "phrase_id": "cafe3",
+     "reason_code": "reply_simple"
+    },
+    {
+     "phrase_id": "cafe6",
+     "reason_code": "short_easy"
+    },
+    {
+     "phrase_id": "cafe4",
+     "reason_code": "short_easy"
+    }
+   ]
+  },
+  {
+   "skill": 1,
+   "intent": 0,
+   "place": "cafe",
+   "picks": [
+    {
+     "phrase_id": "cafe1",
+     "reason_code": "place_match"
+    }
+   ]
+  },
+  {
+   "skill": 1,
+   "intent": 1,
+   "place": "cafe",
+   "picks": [
+    {
+     "phrase_id": "cafe6",
+     "reason_code": "place_match"
+    },
+    {
+     "phrase_id": "cafe1",
+     "reason_code": "place_match"
+    }
+   ]
+  },
+  {
+   "skill": 1,
+   "intent": 2,
+   "place": "cafe",
+   "picks": [
+    {
+     "phrase_id": "cafe6",
+     "reason_code": "place_match"
+    },
+    {
+     "phrase_id": "cafe1",
+     "reason_code": "place_match"
+    },
+    {
+     "phrase_id": "cafe2",
+     "reason_code": "next_step"
+    }
+   ]
+  },
+  {
+   "skill": 2,
+   "intent": 0,
+   "place": "cafe",
+   "picks": [
+    {
+     "phrase_id": "cafe5",
+     "reason_code": "place_match"
+    }
+   ]
+  },
+  {
+   "skill": 2,
+   "intent": 1,
+   "place": "cafe",
+   "picks": [
+    {
+     "phrase_id": "cafe2",
+     "reason_code": "place_match"
+    },
+    {
+     "phrase_id": "cafe5",
+     "reason_code": "place_match"
+    }
+   ]
+  },
+  {
+   "skill": 2,
+   "intent": 2,
+   "place": "cafe",
+   "picks": [
+    {
+     "phrase_id": "cafe1",
+     "reason_code": "place_match"
+    },
+    {
+     "phrase_id": "cafe2",
+     "reason_code": "place_match"
+    },
+    {
+     "phrase_id": "cafe5",
+     "reason_code": "next_step"
+    }
+   ]
+  },
+  {
+   "skill": 0,
+   "intent": 0,
+   "place": "convenience",
+   "picks": [
+    {
+     "phrase_id": "cvs5",
+     "reason_code": "reply_simple"
+    }
+   ]
+  },
+  {
+   "skill": 0,
+   "intent": 1,
+   "place": "convenience",
+   "picks": [
+    {
+     "phrase_id": "cvs5",
+     "reason_code": "reply_simple"
+    },
+    {
+     "phrase_id": "cvs4",
+     "reason_code": "short_easy"
+    }
+   ]
+  },
+  {
+   "skill": 0,
+   "intent": 2,
+   "place": "convenience",
+   "picks": [
+    {
+     "phrase_id": "cvs5",
+     "reason_code": "reply_simple"
+    },
+    {
+     "phrase_id": "cvs4",
+     "reason_code": "short_easy"
+    },
+    {
+     "phrase_id": "cvs3",
+     "reason_code": "short_easy"
+    }
+   ]
+  },
+  {
+   "skill": 1,
+   "intent": 0,
+   "place": "convenience",
+   "picks": [
+    {
+     "phrase_id": "cvs3",
+     "reason_code": "place_match"
+    }
+   ]
+  },
+  {
+   "skill": 1,
+   "intent": 1,
+   "place": "convenience",
+   "picks": [
+    {
+     "phrase_id": "cvs1",
+     "reason_code": "place_match"
+    },
+    {
+     "phrase_id": "cvs3",
+     "reason_code": "place_match"
+    }
+   ]
+  },
+  {
+   "skill": 1,
+   "intent": 2,
+   "place": "convenience",
+   "picks": [
+    {
+     "phrase_id": "cvs1",
+     "reason_code": "place_match"
+    },
+    {
+     "phrase_id": "cvs3",
+     "reason_code": "place_match"
+    },
+    {
+     "phrase_id": "cvs2",
+     "reason_code": "next_step"
+    }
+   ]
+  },
+  {
+   "skill": 2,
+   "intent": 0,
+   "place": "convenience",
+   "picks": [
+    {
+     "phrase_id": "cvs6",
+     "reason_code": "place_match"
+    }
+   ]
+  },
+  {
+   "skill": 2,
+   "intent": 1,
+   "place": "convenience",
+   "picks": [
+    {
+     "phrase_id": "cvs2",
+     "reason_code": "place_match"
+    },
+    {
+     "phrase_id": "cvs6",
+     "reason_code": "place_match"
+    }
+   ]
+  },
+  {
+   "skill": 2,
+   "intent": 2,
+   "place": "convenience",
+   "picks": [
+    {
+     "phrase_id": "cvs1",
+     "reason_code": "place_match"
+    },
+    {
+     "phrase_id": "cvs2",
+     "reason_code": "place_match"
+    },
+    {
+     "phrase_id": "cvs6",
+     "reason_code": "next_step"
+    }
+   ]
+  },
+  {
+   "skill": 0,
+   "intent": 0,
+   "place": null,
+   "picks": [
+    {
+     "phrase_id": "cvs5",
+     "reason_code": "reply_simple"
+    }
+   ]
+  },
+  {
+   "skill": 0,
+   "intent": 1,
+   "place": null,
+   "picks": [
+    {
+     "phrase_id": "cvs5",
+     "reason_code": "reply_simple"
+    },
+    {
+     "phrase_id": "transit3",
+     "reason_code": "reply_simple"
+    }
+   ]
+  },
+  {
+   "skill": 0,
+   "intent": 2,
+   "place": null,
+   "picks": [
+    {
+     "phrase_id": "cvs5",
+     "reason_code": "reply_simple"
+    },
+    {
+     "phrase_id": "transit3",
+     "reason_code": "reply_simple"
+    },
+    {
+     "phrase_id": "cafe3",
+     "reason_code": "reply_simple"
+    }
+   ]
+  },
+  {
+   "skill": 1,
+   "intent": 0,
+   "place": null,
+   "picks": [
+    {
+     "phrase_id": "cvs1",
+     "reason_code": "short_easy"
+    }
+   ]
+  },
+  {
+   "skill": 1,
+   "intent": 1,
+   "place": null,
+   "picks": [
+    {
+     "phrase_id": "transit5",
+     "reason_code": "short_easy"
+    },
+    {
+     "phrase_id": "cvs1",
+     "reason_code": "next_step"
+    }
+   ]
+  },
+  {
+   "skill": 1,
+   "intent": 2,
+   "place": null,
+   "picks": [
+    {
+     "phrase_id": "transit5",
+     "reason_code": "short_easy"
+    },
+    {
+     "phrase_id": "cvs1",
+     "reason_code": "next_step"
+    },
+    {
+     "phrase_id": "cafe1",
+     "reason_code": "next_step"
+    }
+   ]
+  },
+  {
+   "skill": 2,
+   "intent": 0,
+   "place": null,
+   "picks": [
+    {
+     "phrase_id": "cafe5",
+     "reason_code": "next_step"
+    }
+   ]
+  },
+  {
+   "skill": 2,
+   "intent": 1,
+   "place": null,
+   "picks": [
+    {
+     "phrase_id": "transit2",
+     "reason_code": "next_step"
+    },
+    {
+     "phrase_id": "cafe5",
+     "reason_code": "next_step"
+    }
+   ]
+  },
+  {
+   "skill": 2,
+   "intent": 2,
+   "place": null,
+   "picks": [
+    {
+     "phrase_id": "transit1",
+     "reason_code": "next_step"
+    },
+    {
+     "phrase_id": "transit2",
+     "reason_code": "next_step"
+    },
+    {
+     "phrase_id": "cafe5",
+     "reason_code": "next_step"
+    }
+   ]
+  }
+ ]
 }

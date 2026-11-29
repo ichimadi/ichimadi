@@ -12,6 +12,9 @@ export type ReasonCode = 'short_easy' | 'place_match' | 'reply_simple' | 'next_s
 export type Purpose = 'food' | 'shopping' | 'beauty' | 'kpop'
 export const PURPOSES: Purpose[] = ['food', 'shopping', 'beauty', 'kpop']
 
+/** 목적 → 추천표의 장소(P3 서울편 세트). 맞는 세트가 없으면 null(교통·카페·편의점을 섞은 줄) */
+export const PURPOSE_PLACE: Record<Purpose, string | null> = { food: 'cafe', shopping: 'convenience', beauty: null, kpop: null }
+
 /** 동행(진단 ①). 목적처럼 지금은 결과에 담아 두기만 한다. 나중에 음식점·투어·다음 여행 숙소 광고에 쓴다 */
 export type Companion = 'solo' | 'pair' | 'family' | 'group'
 export const COMPANIONS: Companion[] = ['solo', 'pair', 'family', 'group']
@@ -64,7 +67,7 @@ export function levelOfProfile(p: Profile): Level {
   return 1
 }
 
-/** 추천표 한 줄. skill은 레벨-1(0·1·2). place는 장소별 추천을 켜면 쓴다. 지금은 모두 null */
+/** 추천표 한 줄. skill은 레벨-1(0·1·2). place는 목적에서 정한 세트(PURPOSE_PLACE), null은 섞은 줄 */
 export type TableRow = {
   skill: number
   intent: number
@@ -75,13 +78,14 @@ export type TableRow = {
 const REASONS: ReasonCode[] = ['short_easy', 'place_match', 'reply_simple', 'next_step']
 
 /**
- * 진단 답으로 레벨을 정하고 그 줄을 표에서 찾는다. phrases는 지금 한마디판의 한마디.
+ * 진단 답으로 레벨을 정하고, 목적의 장소와 의향으로 표에서 줄을 찾는다. phrases는 받아 둔 한마디 전부(모든 세트).
  * 표의 id가 한마디판에 없으면(비활성 등) 그 카드만 뺀다. 줄이 없으면 빈 결과.
  */
 export function recommend(answers: Answers, phrases: Phrase[], table: TableRow[]): Recommendation {
   const profile = profileOf(answers.tapped)
   const level = levelOfProfile(profile)
-  const row = table.find((r) => r.skill === level - 1 && r.intent === answers.intent && r.place === null)
+  const place = PURPOSE_PLACE[answers.purpose]
+  const row = table.find((r) => r.skill === level - 1 && r.intent === answers.intent && r.place === place)
   const items = (row?.picks ?? []).flatMap((pick) => {
     const phrase = phrases.find((p) => p.id === pick.phrase_id)
     const reason = REASONS.find((r) => r === pick.reason_code)
