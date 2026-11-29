@@ -3,6 +3,7 @@ import { useId } from 'react'
 import type { Phrase, Stamp } from '../core/types.ts'
 import { activeSets, setProgress, type SeoulSet } from '../core/seoul.ts'
 import { JA } from '../i18n.ts'
+import { Tabs } from './parts.tsx'
 
 /** 상황 낙관 그림. main = 창호지색으로 찍히는 모양, cut = 그 위에 주색으로 비우는 무늬, line = 선 (김 · 젓가락). viewBox 0 0 100 100, 글자 없음 */
 const MOTIFS: Record<string, { main: string; cut?: string; line?: string }> = {
@@ -76,6 +77,7 @@ export function Places({
   notice,
   onOpen,
   onShelf,
+  onMap,
   onRecommend,
 }: {
   stamps: Stamp[]
@@ -84,6 +86,7 @@ export function Places({
   notice: string | null
   onOpen: (set: string) => void
   onShelf: () => void
+  onMap: () => void
   /** P4 「わたしに合う一言」. 상황 창 아래 버튼 하나 (첫 도장 흐름은 그대로) */
   onRecommend: () => void
 }) {
@@ -123,14 +126,7 @@ export function Places({
       <button className="btn btn-outline wide recommend-open" type="button" onClick={onRecommend}>
         {JA.board.recommend}
       </button>
-      <nav className="tabs">
-        <span className="tab is-on" aria-current="page">
-          {JA.board.tab}
-        </span>
-        <button className="tab" type="button" onClick={onShelf}>
-          {JA.board.book}
-        </button>
-      </nav>
+      <Tabs on="pouch" onMap={onMap} onBook={onShelf} />
     </main>
   )
 }
@@ -140,12 +136,14 @@ export function Shelf({
   stamps,
   phrases,
   onOpen,
-  onBack,
+  onMap,
+  onPouch,
 }: {
   stamps: Stamp[]
   phrases: Phrase[]
   onOpen: (set: string) => void
-  onBack: () => void
+  onMap: () => void
+  onPouch: () => void
 }) {
   const progress = activeSets(phrases).map((s) => ({ set: s, ...setProgress(stamps, phrases, s.code) }))
   const done = progress.filter((p) => p.complete).length
@@ -153,9 +151,6 @@ export function Shelf({
   const total = progress.reduce((n, p) => n + p.total, 0)
   return (
     <main className="page stack book shelf-page">
-      <button className="link back" type="button" onClick={onBack}>
-        {JA.book.back}
-      </button>
       <h1 className="brand shelf-title">{JA.seoul.shelf}</h1>
       <p className="lit-count">
         {JA.seoul.shelfLit(done, progress.length)} ・ {JA.seoul.lit(count, total)}
@@ -174,6 +169,7 @@ export function Shelf({
         </div>
         <div className="shelf-board" aria-hidden="true" />
       </div>
+      <Tabs on="book" onMap={onMap} onPouch={onPouch} />
     </main>
   )
 }

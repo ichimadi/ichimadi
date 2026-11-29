@@ -1,5 +1,6 @@
 // 화면 흐름. 지금 어느 화면인지는 이 상태 하나가 정한다. 저장은 App이 Store로 하고 결과만 이벤트로 넣는다.
 // P3 서울편: 한마디판(board)은 상황 고르기, 상황을 누르면 그 상황의 한마디판(set). 도장첩은 상황마다 한 권, 책장(shelf)에서 고른다.
+// 아래 탭 3개: マップ(map) · 福袋(board) · スタンプ帳(shelf).
 import type { FirstScreen, Phrase, Profile, Stamp } from '../core/types.ts'
 import type { Recommendation } from '../core/recommend.ts'
 import { firstScreen } from '../core/session.ts'
@@ -18,6 +19,8 @@ export type Screen =
   | { kind: 'stamped'; phrase: Phrase }
   /** 도장첩 책장 */
   | { kind: 'shelf' }
+  /** マップ 탭. 지도 칸은 팀원이 채운다 (ui/map.tsx) */
+  | { kind: 'map' }
   /** 한 상황의 도장첩 */
   | { kind: 'book'; set: string; closed: boolean }
   /** P4 레벨 진단 2단계 → 결과(추천 1~3개). 홈(상황 고르기)의 버튼으로만 들어온다 (첫 진입 흐름에는 없다) */
@@ -62,6 +65,8 @@ export type Event =
   /** 지금 한마디(또는 도장첩)의 상황 한마디판으로 */
   | { type: 'toSet' }
   | { type: 'toShelf' }
+  /** マップ 탭으로 */
+  | { type: 'toMap' }
   /** set이 없으면 지금 한마디(또는 상황)의 도장첩 */
   | { type: 'toBook'; set?: string }
   /** 홈의 「わたしに合う一言」, 결과 화면의 「もう一度答える」 */
@@ -106,7 +111,7 @@ function currentSet(s: Screen): string | undefined {
 /** 맞춤 한마디 결과에서 왔으면 그 표시를 다음 화면에도 넘긴다 (없으면 칸을 만들지 않는다) */
 const keepFrom = (from: Recommendation | undefined) => (from ? { from } : {})
 
-/** 뒤로 가기로 한 단계 돌아갈 화면. 카드(결과에서 왔으면 결과)·도장→상황 한마디판, 상대방→카드, 도장첩→책장, 책장·상황 한마디판→상황 고르기 */
+/** 뒤로 가기로 한 단계 돌아갈 화면. 카드(결과에서 왔으면 결과)·도장→상황 한마디판, 상대방→카드, 도장첩→책장, 책장·マップ·상황 한마디판→상황 고르기 */
 function backFrom(s: Screen): Screen {
   switch (s.kind) {
     case 'partner':
@@ -120,6 +125,7 @@ function backFrom(s: Screen): Screen {
       return { kind: 'shelf' }
     case 'set':
     case 'shelf':
+    case 'map':
     case 'check':
     case 'recommended':
       return { kind: 'board' }
@@ -172,14 +178,16 @@ export function reduce(state: State, e: Event): State {
       return { ...state, stamps, stampNotice: null, screen: { kind: 'stamped', phrase: s.phrase } }
     }
     case 'toBoard':
-      return ['set', 'shelf', 'check', 'recommended'].includes(s.kind) ? go({ kind: 'board' }) : state
+      return ['set', 'shelf', 'map', 'check', 'recommended'].includes(s.kind) ? go({ kind: 'board' }) : state
     case 'toSet': {
       if (s.kind !== 'card' && s.kind !== 'stamped' && s.kind !== 'book') return state
       const set = currentSet(s)
       return set ? go({ kind: 'set', set }) : state
     }
     case 'toShelf':
-      return s.kind === 'board' || s.kind === 'set' || s.kind === 'book' ? go({ kind: 'shelf' }) : state
+      return s.kind === 'board' || s.kind === 'set' || s.kind === 'book' || s.kind === 'map' ? go({ kind: 'shelf' }) : state
+    case 'toMap':
+      return s.kind === 'board' || s.kind === 'set' || s.kind === 'shelf' ? go({ kind: 'map' }) : state
     case 'toBook': {
       if (s.kind !== 'shelf' && s.kind !== 'set' && s.kind !== 'stamped') return state
       const set = e.set ?? currentSet(s)

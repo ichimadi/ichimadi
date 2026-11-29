@@ -7,7 +7,7 @@ import { pairWords } from '../core/pairs.ts'
 import { canSpeak, speakKorean } from '../core/speak.ts'
 import { bookProgress, formatStampTime } from '../core/stamps.ts'
 import { JA, PARTNER } from '../i18n.ts'
-import { Pouch } from './parts.tsx'
+import { Pouch, Tabs } from './parts.tsx'
 import { ANIMALS, Seal } from './stamps.tsx'
 
 /** 저장 결과. 실패하면 보여 줄 문구, 성공하면 null. 실패하면 화면이 다시 누르게 한다. */
@@ -280,6 +280,7 @@ export function Board({
   notice,
   onOpen,
   onBook,
+  onMap,
   title = JA.appName,
   onBack,
   numbered = true,
@@ -293,6 +294,8 @@ export function Board({
   notice: string | null
   onOpen: (p: Phrase) => void
   onBook: () => void
+  /** マップ 탭 */
+  onMap?: () => void
   /** P3 서울편: 상황 이름. 기본은 앱 이름 */
   title?: string
   /** P3 서울편: 상황 고르기로 돌아간다 */
@@ -340,14 +343,7 @@ export function Board({
           )
         })}
       </ol>
-      <nav className="tabs">
-        <span className="tab is-on" aria-current="page">
-          {JA.board.tab}
-        </span>
-        <button className="tab" type="button" onClick={onBook}>
-          {JA.board.book}
-        </button>
-      </nav>
+      <Tabs on="pouch" onMap={onMap} onBook={onBook} />
     </main>
   )
 }

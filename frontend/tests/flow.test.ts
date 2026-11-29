@@ -154,3 +154,26 @@ test('도장첩의 아직인 장에서 그 한마디 카드로 바로 간다', (
   const inBook = reduce(reduce(signedIn(phrases), { type: 'toShelf' }), { type: 'toBook', set: 'cafe' })
   assert.deepEqual(reduce(inBook, { type: 'openPouch', phrase: phrases[1], instant: true })?.screen, { kind: 'card', phrase: phrases[1] })
 })
+
+test('아래 탭 3개: マップ · 福袋(상황 고르기) · スタンプ帳(책장) 사이를 오간다. 뒤로 가기는 マップ→상황 고르기', () => {
+  const phrases = [phrase('cafe1', 'cafe')]
+  const board = signedIn(phrases)
+  const map = reduce(board, { type: 'toMap' })
+  assert.deepEqual(map?.screen, { kind: 'map' })
+  assert.deepEqual(reduce(map, { type: 'toBoard' })?.screen, { kind: 'board' })
+  assert.deepEqual(reduce(map, { type: 'toShelf' })?.screen, { kind: 'shelf' })
+  assert.deepEqual(reduce(map, { type: 'back' })?.screen, { kind: 'board' })
+  assert.equal(isDeep(map!.screen), true)
+  const shelf = reduce(board, { type: 'toShelf' })
+  assert.deepEqual(reduce(shelf, { type: 'toMap' })?.screen, { kind: 'map' })
+  const set = reduce(board, { type: 'openSet', set: 'cafe' })
+  assert.deepEqual(reduce(set, { type: 'toMap' })?.screen, { kind: 'map' })
+  // 탭이 없는 화면(카드 · 도장첩)에서는 マップ로 가지 않는다
+  const card = reduce(set, { type: 'openPouch', phrase: phrases[0], instant: true })
+  assert.equal(reduce(card, { type: 'toMap' }), card)
+  const book = reduce(shelf, { type: 'toBook', set: 'cafe' })
+  assert.equal(reduce(book, { type: 'toMap' }), book)
+  // マップ에서는 한마디를 열거나 상황을 고르지 않는다
+  assert.equal(reduce(map, { type: 'openSet', set: 'cafe' }), map)
+  assert.equal(reduce(map, { type: 'openPouch', phrase: phrases[0], instant: true }), map)
+})
