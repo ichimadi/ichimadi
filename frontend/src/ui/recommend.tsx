@@ -2,47 +2,27 @@
 // 이유 문구는 추천표의 reason_code를 고정 문구로 바꿔 보여 준다. 생성된 글은 화면에 나오지 않는다.
 import { useState } from 'react'
 import type { Phrase, Stamp } from '../core/types.ts'
-import { COMPANIONS, PURPOSES, type Answer, type Answers, type Companion, type Purpose, type Recommendation } from '../core/recommend.ts'
+import { COMPANIONS, PURPOSES, type Answers, type Companion, type Purpose, type Recommendation } from '../core/recommend.ts'
 import { JA } from '../i18n.ts'
 import { KNOWN_WORDS } from '../data/levelCheck.ts'
-
-const ANSWERS: Answer[] = [0, 1, 2]
-
-function OneOf({ id, title, options, value, onPick }: { id: string; title: string; options: string[]; value: Answer | null; onPick: (a: Answer) => void }) {
-  return (
-    <div className="question" role="radiogroup" aria-labelledby={id}>
-      <p className="label" id={id}>
-        {title}
-      </p>
-      <div className="choices">
-        {ANSWERS.map((a) => (
-          <button key={a} type="button" role="radio" aria-checked={value === a} className={`choice${value === a ? ' is-picked' : ''}`} onClick={() => onPick(a)}>
-            {options[a]}
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
 
 type Step = 'basic' | 'words'
 
 /**
- * 진단 2단계. ① 목적·동행·의향(선택) → ② 知ってる韓国語(아는 단어 탭).
+ * 진단 2단계. ① 목적·동행(선택) → ② 知ってる韓国語(아는 단어 탭).
  * 레벨은 ② 탭 결과를 묶음별로 세어 규칙이 정한다(core/recommend.ts levelOfProfile, 가짜 단어로 과장 보정)(core/recommend.ts skillOf). 결과는 추천표에서 찾으므로 기다리지 않는다
  */
 export function Check({ onSubmit, onBack }: { onSubmit: (answers: Answers) => void; onBack: () => void }) {
   const [step, setStep] = useState<Step>('basic')
   const [purpose, setPurpose] = useState<Purpose | null>(null)
   const [companion, setCompanion] = useState<Companion | null>(null)
-  const [intent, setIntent] = useState<Answer | null>(null)
   const [known, setKnown] = useState<number[]>([])
 
   const back = () => (step === 'basic' ? onBack() : setStep('basic'))
   const toggleWord = (i: number) => setKnown((ks) => (ks.includes(i) ? ks.filter((k) => k !== i) : [...ks, i]))
   const submit = () => {
-    if (purpose === null || companion === null || intent === null) return
-    onSubmit({ purpose, companion, intent, tapped: known.map((i) => KNOWN_WORDS[i]) })
+    if (purpose === null || companion === null) return
+    onSubmit({ purpose, companion, tapped: known.map((i) => KNOWN_WORDS[i]) })
   }
 
   return (
@@ -79,8 +59,7 @@ export function Check({ onSubmit, onBack }: { onSubmit: (answers: Answers) => vo
               ))}
             </div>
           </div>
-          <OneOf id="q-intent" title={JA.check.intent} options={JA.check.intentOptions} value={intent} onPick={setIntent} />
-          <button className="btn btn-bottom" type="button" disabled={purpose === null || companion === null || intent === null} onClick={() => setStep('words')}>
+          <button className="btn btn-bottom" type="button" disabled={purpose === null || companion === null} onClick={() => setStep('words')}>
             {JA.check.next}
           </button>
         </>
@@ -111,7 +90,7 @@ export function Check({ onSubmit, onBack }: { onSubmit: (answers: Answers) => vo
   )
 }
 
-/** 결과: 레벨 + 추천 카드 1~3개(② 의향). 카드를 누르면 기존 카드 → 상대방 → 도장 흐름 */
+/** 결과: 레벨 + 추천 카드 3개(쉬운 것부터). 카드를 누르면 기존 카드 → 상대방 → 도장 흐름 */
 export function Recommended({
   result,
   stamps,
@@ -140,7 +119,7 @@ export function Recommended({
         <p className="muted">{JA.recommend.levelLead[i]}</p>
         <p className="profile">{JA.recommend.profile(result.profile)}</p>
       </div>
-      <p className="muted">{result.items.length === 1 ? JA.recommend.leadOne : JA.recommend.lead}</p>
+      <p className="muted">{JA.recommend.lead}</p>
       <ol className="picks">
         {result.items.map(({ phrase, reason }) => {
           const done = stamps.some((s) => s.phraseId === phrase.id)

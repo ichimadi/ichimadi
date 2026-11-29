@@ -143,8 +143,6 @@ export const JA = {
     companion: '誰と来ましたか？',
     /** core/recommend.ts COMPANIONS 와 같은 code */
     companionOptions: { solo: 'ひとり', pair: '友だち・カップル', family: '家族', group: 'グループ（4人以上）' },
-    intent: '今日はどのくらい話してみたい？',
-    intentOptions: ['一言だけ', 'いくつか', 'たくさん'],
     wordsTitle: '知ってる韓国語は？',
     wordsLead: '聞いたことがある言葉を、ぜんぶタップしてください',
     wordsNone: 'どれも知らない',
@@ -157,7 +155,6 @@ export const JA = {
     levelName: ['はじめの一歩', 'すこし話せる', '会話にチャレンジ'],
     levelLead: ['短くて、指さしながら言えるひとことから', '少し長めのひとことにも', '会話が続くひとことを'],
     lead: '上から順に、カードをタップして言ってみましょう',
-    leadOne: 'これだけ言えればOK。カードをタップして言ってみましょう',
     profile: (p: { known: number }) => `知ってる言葉 ${p.known}個`,
     /** 추천표의 reason_code → 고정 문구. 화면에 생성된 글은 나오지 않는다 */
     reason: {
