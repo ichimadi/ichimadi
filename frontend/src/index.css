@@ -1766,57 +1766,24 @@ ol {
   color: inherit;
 }
 
-.map-status,
-.map-legend {
+.map-status {
   position: absolute;
   z-index: 500;
-  margin: 0;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--map-float);
-  color: var(--ink);
-  font-size: 0.8rem;
-  border: 1px solid var(--line);
-  pointer-events: none;
-}
-
-.map-status {
   top: 10px;
   left: 10px;
   right: 10px;
-  text-align: center;
+  margin: 0;
+  padding: 6px 12px;
   border-radius: 12px;
+  background: var(--map-float);
+  color: var(--ink);
+  border: 1px solid var(--line);
   font-size: 0.75rem;
+  text-align: center;
+  pointer-events: none;
 }
 
-.map-legend {
-  left: 10px;
-  bottom: 24px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.legend-partner,
-.legend-shop {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-}
-
-.legend-shop {
-  margin-left: 8px;
-  background: var(--hanji);
-  border: 2px solid var(--frame);
-  border-radius: 50%;
-  box-sizing: border-box;
-}
-
-.legend-partner {
-  background: var(--red);
-  border-radius: 3px;
-}
-
+/* 핀: 제휴는 크게(금테 낙관 + 特典 꼬리표 + 진한 이름표), 일반은 작고 옅게 */
 .pin {
   background: none;
   border: 0;
@@ -1826,41 +1793,87 @@ ol {
   align-items: center;
 }
 
-.pin-partner .sseal {
-  width: 40px;
-  height: 40px;
+.pin-partner .pin-ring {
+  display: block;
   flex: none;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+  width: 52px;
+  height: 52px;
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px var(--hanji), 0 4px 14px rgba(0, 0, 0, 0.35), 0 0 18px var(--glow);
+}
+
+.pin-partner .sseal {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pin-perk {
+  position: absolute;
+  top: -12px;
+  right: -16px;
+  z-index: 1;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--hanji-ink);
+  border: 1.5px solid var(--hanji);
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
 }
 
 .pin-shop .pin-dot {
   display: block;
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: var(--hanji);
-  border: 3px solid var(--frame);
+  border: 2px solid var(--hanji-muted);
   box-sizing: border-box;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 .pin-name {
-  margin-top: 3px;
-  padding: 1px 7px;
-  border-radius: 6px;
+  margin-top: 4px;
   white-space: nowrap;
   font-family: var(--f-ko);
-  font-size: 0.72rem;
-  font-weight: 700;
   line-height: 1.5;
-  background: var(--hanji);
-  color: var(--hanji-ink);
-  border: 1px solid var(--frame);
 }
 
 .pin-partner .pin-name {
+  padding: 1px 8px;
+  border-radius: 6px;
   font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--hanji-ink);
+  color: var(--hanji);
+}
+
+.pin-shop .pin-name {
+  margin-top: 2px;
+  font-size: 0.66rem;
+  color: var(--ink);
+  opacity: 0.75;
+  text-shadow: 0 0 3px var(--map-bg), 0 0 3px var(--map-bg);
+}
+
+.pin.is-picked .pin-ring {
+  box-shadow: 0 0 0 3px var(--outline), 0 4px 14px rgba(0, 0, 0, 0.35), 0 0 24px var(--glow);
+}
+
+.pin-shop.is-picked .pin-dot {
+  border-color: var(--outline);
+  transform: scale(1.3);
+}
+
+.pin-shop.is-picked .pin-name {
+  opacity: 1;
+  font-weight: 700;
 }
 
 .leaflet-interactive.pin-me {
@@ -1872,7 +1885,7 @@ ol {
 .map-me {
   position: absolute;
   right: 10px;
-  bottom: 24px;
+  bottom: 22px;
   z-index: 500;
   width: 44px;
   height: 44px;
@@ -1891,6 +1904,73 @@ ol {
   border: 2px solid var(--hanji-ink);
 }
 
+/* 특전 있는 가게 띠 */
+.perk-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.perk-strip-title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.perk-cards {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  margin: 0 calc(-1 * max(16px, env(safe-area-inset-right))) 0 calc(-1 * max(16px, env(safe-area-inset-left)));
+  padding: 2px max(16px, env(safe-area-inset-left)) 4px;
+  scrollbar-width: none;
+}
+
+.perk-card {
+  flex: none;
+  scroll-snap-align: start;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 12px;
+  border: 2px solid var(--gold);
+  background: var(--hanji);
+  color: var(--hanji-ink);
+  text-align: left;
+}
+
+.perk-card.is-picked {
+  border-color: var(--outline);
+  box-shadow: 0 0 14px var(--glow);
+}
+
+.perk-card .sseal {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+
+.perk-card-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.perk-card-name {
+  font-family: var(--f-ko);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.perk-card-title {
+  font-size: 0.75rem;
+  color: var(--hanji-muted);
+}
+
+/* 가게 시트 */
 .shop-sheet {
   position: fixed;
   left: 0;
@@ -1898,6 +1978,8 @@ ol {
   bottom: 0;
   z-index: 1000;
   max-width: 480px;
+  max-height: 78dvh;
+  overflow-y: auto;
   margin: 0 auto;
   padding: 6px 18px max(18px, env(safe-area-inset-bottom));
   background: var(--hanji);
@@ -1908,7 +1990,11 @@ ol {
   box-shadow: 0 -6px 24px var(--glow);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+}
+
+.shop-sheet.is-partner {
+  border-color: var(--gold);
 }
 
 .shop-sheet .muted {
@@ -1941,12 +2027,164 @@ ol {
   font-weight: 700;
 }
 
-.shop-perk {
+.shop-kind {
+  margin: 2px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--hanji-muted);
+  font-size: 0.9rem;
+}
+
+.kind-partner,
+.kind-plain {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.kind-partner {
+  background: var(--gold);
+  color: var(--hanji-ink);
+}
+
+.kind-plain {
+  border: 1px solid var(--hanji-muted);
+}
+
+.plain-note {
   margin: 0;
-  padding: 10px 12px;
-  border: 1px dashed var(--frame);
-  border-radius: 10px;
-  line-height: 1.5;
+  font-size: 0.85rem;
+  color: var(--hanji-muted);
+}
+
+/* 쿠폰: 티켓 모양. 양옆 반원 홈 + 점선. 잠기면 흐리게, 열리면 금테 + 불빛 */
+.ticket {
+  position: relative;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 2px dashed var(--hanji-muted);
+  background: var(--seal-cream);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ticket::before,
+.ticket::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--hanji);
+}
+
+.ticket::before {
+  left: -10px;
+}
+
+.ticket::after {
+  right: -10px;
+}
+
+.ticket.is-open {
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 18px var(--glow);
+}
+
+.ticket p {
+  margin: 0;
+}
+
+.ticket-brand {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--hanji-muted);
+}
+
+.ticket-title {
+  font-family: var(--f-mincho);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.ticket:not(.is-open) .ticket-title {
+  opacity: 0.55;
+}
+
+.ticket-detail {
+  font-size: 0.85rem;
+  color: var(--hanji-muted);
+}
+
+.ticket-btn {
+  margin-top: 8px;
+}
+
+.ticket-lock {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  width: 16px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--hanji-muted);
+}
+
+.ticket-lock::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: -8px;
+  width: 6px;
+  height: 7px;
+  border: 2px solid var(--hanji-muted);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+}
+
+/* 점원에게 보이는 쿠폰 */
+.staff-coupon .ticket {
+  padding: 24px 20px 28px;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.staff-shop {
+  font-family: var(--f-ko);
+  font-size: 1rem;
+  color: var(--hanji-muted);
+}
+
+.staff-perk {
+  font-family: var(--f-ko-mincho);
+  font-size: 1.9rem;
+  font-weight: 700;
+}
+
+.staff-lead {
+  font-family: var(--f-ko);
+  font-size: 0.95rem;
+}
+
+.ticket-stamp .sseal {
+  width: 64px;
+  height: 64px;
+  margin-top: 6px;
+  transform: rotate(-8deg);
+}
+
+.btn-quiet {
+  background: none;
+  color: var(--hanji-ink);
+  border: 2px solid var(--frame);
+  box-shadow: none;
 }
 
 .sheet-phrases {
@@ -1973,4 +2211,10 @@ ol {
 .sheet-phrases .ko {
   font-family: var(--f-ko-mincho);
   font-size: 1.1rem;
+}
+
+/* 밤: 어두운 지도 위에서 제휴 이름표가 묻히지 않게 창호지색으로 */
+:root[data-theme='night'] .pin-partner .pin-name {
+  background: var(--hanji);
+  color: var(--hanji-ink);
 }

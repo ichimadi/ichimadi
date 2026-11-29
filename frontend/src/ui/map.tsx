@@ -1,15 +1,16 @@
-// 지도 (dev, 발표용 확장): 내 위치 + 가게. 제휴업체는 상황 낙관 핀, 일반 가게는 작은 점.
-// 가게를 누르면 아래 시트에 그 가게 상황의 한마디가 보이고, 버튼으로 그 상황 한마디판에 간다.
+// 지도 (dev, 발표용 확장): 내 위치 + 가게. 제휴업체는 금테 상황 낙관 핀 + 「特典」, 일반 가게는 작은 점.
+// 가게를 누르면 아래 시트. 제휴업체는 쿠폰(그 상황 한마디가 통하면 열림 → 점원에게 보이는 한국어 화면), 일반 가게는 한마디만.
+// 지도 아래에는 특전 있는 가게 띠. 누르면 그 가게로 지도가 옮겨 가고 시트가 열린다.
 // 지도는 Leaflet + OSM 타일 (키 없음). 흑백 + 반투명으로 눌러 테마 배경색이 비치게 한다. 가게는 core/places.ts에 적어 둔 시연용 몇 곳.
 import { useEffect, useRef, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import type { Phrase, Stamp } from '../core/types.ts'
-import { DEMO_CENTER, distanceM, isPartner, mapCenter, NEAR_M, SHOPS, type LatLng, type Shop } from '../core/places.ts'
+import { couponOpen, DEMO_CENTER, distanceM, isPartner, mapCenter, NEAR_M, SHOPS, type LatLng, type Shop } from '../core/places.ts'
 import { phrasesOf, seoulSet, setProgress } from '../core/seoul.ts'
 import { SetSeal } from './seoul.tsx'
-import { JA } from '../i18n.ts'
+import { JA, PARTNER } from '../i18n.ts'
 
 type Where = { kind: 'locating' } | { kind: 'here'; at: LatLng } | { kind: 'far'; at: LatLng } | { kind: 'unknown' }
 
@@ -22,6 +23,8 @@ const PREVIEW = 3
  */
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+
+const PARTNERS = SHOPS.filter(isPartner)
 
 export function MapScreen({
   stamps,
@@ -37,6 +40,7 @@ export function MapScreen({
   const box = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | null>(null)
   const me = useRef<L.CircleMarker | null>(null)
+  const pins = useRef(new Map<string, HTMLElement>())
   const [where, setWhere] = useState<Where>(() => ('geolocation' in navigator ? { kind: 'locating' } : { kind: 'unknown' }))
   const [picked, setPicked] = useState<Shop | null>(null)
 
@@ -48,36 +52,56 @@ export function MapScreen({
     const roots: Root[] = []
     for (const shop of SHOPS) {
       const partner = isPartner(shop)
-      const size = partner ? 40 : 20
+      const size = partner ? 52 : 14
       const icon = L.divIcon({ className: partner ? 'pin pin-partner' : 'pin pin-shop', iconSize: [size, size], html: '' })
-      const marker = L.marker([shop.lat, shop.lng], { icon, title: shop.name, keyboard: true, zIndexOffset: partner ? 100 : 0 }).addTo(m)
+      const marker = L.marker([shop.lat, shop.lng], { icon, title: shop.name, keyboard: true, zIndexOffset: partner ? 1000 : 0 }).addTo(m)
       marker.on('click', () => setPicked(shop))
       const el = marker.getElement()
       if (el) {
-        el.setAttribute('aria-label', shop.name)
+        el.setAttribute('aria-label', `${shop.name} ${partner ? JA.map.partner : JA.map.shop}`)
+        pins.current.set(shop.id, el)
         const root = createRoot(el)
         root.render(
-          <>
-            {partner ? <SetSeal code={shop.set} ratio={1} /> : <span className="pin-dot" />}
-            <span className="pin-name" lang="ko">
-              {shop.name}
-            </span>
-          </>,
+          partner ? (
+            <>
+              <span className="pin-perk">{JA.map.perk}</span>
+              <span className="pin-ring">
+                <SetSeal code={shop.set} ratio={1} />
+              </span>
+              <span className="pin-name" lang="ko">
+                {shop.name}
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="pin-dot" />
+              <span className="pin-name" lang="ko">
+                {shop.name}
+              </span>
+            </>
+          ),
         )
         roots.push(root)
       }
     }
     m.on('click', () => setPicked(null))
     map.current = m
+    const pinMap = pins.current
     return () => {
       // 언마운트 중 렌더 경고를 피하려고 다음 틱에 정리
       const old = roots.splice(0)
       queueMicrotask(() => old.forEach((r) => r.unmount()))
+      pinMap.clear()
       m.remove()
       map.current = null
       me.current = null
     }
   }, [])
+
+  // 고른 가게 핀 강조
+  useEffect(() => {
+    for (const [id, el] of pins.current) el.classList.toggle('is-picked', id === picked?.id)
+  }, [picked])
 
   // 내 위치. 시연 지역에서 멀면 점만 찍고 지도는 시연 지역에 둔다
   useEffect(() => {
@@ -108,6 +132,12 @@ export function MapScreen({
     if (where.kind === 'here') map.current?.setView([where.at.lat, where.at.lng], 17)
   }
 
+  /** 특전 띠에서 고르면 지도를 그 가게로 옮기고 시트를 연다 */
+  const pickFromStrip = (shop: Shop) => {
+    map.current?.panTo([shop.lat, shop.lng])
+    setPicked(shop)
+  }
+
   const status =
     where.kind === 'locating' ? JA.map.locating : where.kind === 'far' ? JA.map.far : where.kind === 'unknown' ? JA.map.unknown : JA.map.demo
   return (
@@ -123,17 +153,34 @@ export function MapScreen({
         <p className="map-status" role="status">
           {status}
         </p>
-        <p className="map-legend">
-          <span className="legend-partner" aria-hidden="true" /> {JA.map.partner}
-          <span className="legend-shop" aria-hidden="true" /> {JA.map.shop}
-        </p>
         {where.kind === 'here' && (
           <button className="map-me" type="button" onClick={toMe} aria-label={JA.map.toMe}>
             <span aria-hidden="true" />
           </button>
         )}
       </div>
-      {picked && <ShopSheet shop={picked} stamps={stamps} phrases={phrases} onOpen={onOpen} onClose={() => setPicked(null)} />}
+      <section className="perk-strip" aria-label={JA.map.strip(PARTNERS.length)}>
+        <p className="perk-strip-title">{JA.map.strip(PARTNERS.length)}</p>
+        <div className="perk-cards">
+          {PARTNERS.map((shop) => (
+            <button
+              key={shop.id}
+              type="button"
+              className={`perk-card${picked?.id === shop.id ? ' is-picked' : ''}`}
+              onClick={() => pickFromStrip(shop)}
+            >
+              <SetSeal code={shop.set} ratio={1} />
+              <span className="perk-card-text">
+                <span className="perk-card-name" lang="ko">
+                  {shop.name}
+                </span>
+                <span className="perk-card-title">{shop.coupon!.title}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+      {picked && <ShopSheet key={picked.id} shop={picked} stamps={stamps} phrases={phrases} onOpen={onOpen} onClose={() => setPicked(null)} />}
     </main>
   )
 }
@@ -151,31 +198,66 @@ function ShopSheet({
   onOpen: (set: string) => void
   onClose: () => void
 }) {
+  const [staff, setStaff] = useState(false)
   const set = seoulSet(shop.set)
   const name = set?.name ?? shop.set
   const list = phrasesOf(phrases, shop.set)
   const p = setProgress(stamps, phrases, shop.set)
+  const partner = isPartner(shop)
+  const open = couponOpen(shop, p.count, list.length, stamps.length)
+
+  // 점원에게 보이는 쿠폰 화면 (한국어, 상대방 화면과 같은 규칙)
+  if (staff && shop.coupon) {
+    return (
+      <section className="shop-sheet is-partner staff-coupon" aria-label={PARTNER.couponTitle} lang="ko">
+        <button className="link sheet-close" type="button" onClick={() => setStaff(false)} lang="ja">
+          {JA.map.backFromStaff}
+        </button>
+        <div className="ticket is-open">
+          <p className="ticket-brand">{PARTNER.couponTitle}</p>
+          <p className="staff-shop">{shop.name}</p>
+          <p className="staff-perk">{shop.coupon.staffKo}</p>
+          <p className="staff-lead">{PARTNER.couponLead}</p>
+          <span className="ticket-stamp" aria-hidden="true">
+            <SetSeal code={shop.set} ratio={1} />
+          </span>
+        </div>
+      </section>
+    )
+  }
+
   return (
-    <section className="shop-sheet" aria-label={shop.name}>
+    <section className={`shop-sheet${partner ? ' is-partner' : ''}`} aria-label={shop.name}>
       <button className="link sheet-close" type="button" onClick={onClose}>
         {JA.map.close}
       </button>
       <div className="sheet-head">
-        <SetSeal code={shop.set} ratio={p.ratio} label={JA.seoul.seal(name)} />
+        <SetSeal code={shop.set} ratio={partner ? 1 : p.ratio} label={JA.seoul.seal(name)} />
         <div>
           <p className="shop-name" lang="ko">
             {shop.name}
           </p>
-          <p className="muted">
+          <p className="shop-kind">
             {name}
-            {isPartner(shop) && ` ・ ${JA.map.partner}`}
+            {partner ? <span className="kind-partner">{JA.map.partner}</span> : <span className="kind-plain">{JA.map.shop}</span>}
           </p>
         </div>
       </div>
-      {shop.perk && (
-        <p className="shop-perk">
-          <strong>{JA.map.perk}</strong> {shop.perk}
-        </p>
+      {shop.coupon ? (
+        <div className={`ticket${open ? ' is-open' : ''}`}>
+          <p className="ticket-brand">{JA.map.coupon}</p>
+          <p className="ticket-title">{shop.coupon.title}</p>
+          <p className="ticket-detail">{open ? shop.coupon.detail : JA.map.locked}</p>
+          {open ? (
+            <button className="btn ticket-btn" type="button" onClick={() => setStaff(true)}>
+              {JA.map.showStaff}
+            </button>
+          ) : (
+            <span className="ticket-lock" aria-hidden="true" />
+          )}
+        </div>
+      ) : (
+        <p className="plain-note">{JA.map.plainNote}</p>
       )}
       {list.length === 0 ? (
         <p className="muted">{JA.map.empty}</p>
@@ -191,7 +273,7 @@ function ShopSheet({
               </li>
             ))}
           </ul>
-          <button className="btn" type="button" onClick={() => onOpen(shop.set)}>
+          <button className={partner && !open ? 'btn' : 'btn btn-quiet'} type="button" onClick={() => onOpen(shop.set)}>
             {JA.map.open(name)}
           </button>
         </>

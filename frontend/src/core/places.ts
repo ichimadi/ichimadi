@@ -10,8 +10,18 @@ export type Shop = {
   set: string
   lat: number
   lng: number
-  /** 제휴업체면 혜택 (일본어). 없으면 일반 가게 */
-  perk?: string
+  /** 제휴업체면 쿠폰. 없으면 일반 가게 */
+  coupon?: Coupon
+}
+
+/** 제휴 쿠폰. 그 가게 상황의 한마디가 통하면(도장) 열린다 */
+export type Coupon = {
+  /** 짧은 혜택 (일본어, 핀·카드용) */
+  title: string
+  /** 쓰는 법 (일본어) */
+  detail: string
+  /** 점원에게 보이는 혜택 (한국어) */
+  staffKo: string
 }
 
 export type LatLng = { lat: number; lng: number }
@@ -20,9 +30,30 @@ export type LatLng = { lat: number; lng: number }
 export const DEMO_CENTER: LatLng = { lat: 37.5622, lng: 126.9856 }
 
 export const SHOPS: readonly Shop[] = [
-  { id: 'cafe-hanmogeum', name: '카페 한모금', set: 'cafe', lat: 37.5631, lng: 126.9846, perk: 'ひとことで注文するとサイズアップ無料' },
-  { id: 'food-kalguksu', name: '골목 칼국수', set: 'food', lat: 37.5627, lng: 126.9864, perk: 'ひとことで注文すると餃子ひと皿サービス' },
-  { id: 'shop-daon', name: '다온 화장품', set: 'shopping', lat: 37.5614, lng: 126.9851, perk: 'ひとことで話しかけるとサンプルをプレゼント' },
+  {
+    id: 'cafe-hanmogeum',
+    name: '카페 한모금',
+    set: 'cafe',
+    lat: 37.5631,
+    lng: 126.9846,
+    coupon: { title: 'サイズアップ無料', detail: '韓国語で注文して、この画面を見せてください', staffKo: '음료 사이즈업 무료' },
+  },
+  {
+    id: 'food-kalguksu',
+    name: '골목 칼국수',
+    set: 'food',
+    lat: 37.5627,
+    lng: 126.9864,
+    coupon: { title: '餃子ひと皿サービス', detail: '韓国語で注文して、この画面を見せてください', staffKo: '만두 한 접시 서비스' },
+  },
+  {
+    id: 'shop-daon',
+    name: '다온 화장품',
+    set: 'shopping',
+    lat: 37.5614,
+    lng: 126.9851,
+    coupon: { title: 'サンプル3点プレゼント', detail: '韓国語で話しかけて、この画面を見せてください', staffKo: '샘플 3종 증정' },
+  },
   { id: 'cafe-sonamu', name: '카페 소나무', set: 'cafe', lat: 37.5618, lng: 126.9872 },
   { id: 'food-tteokbokki', name: '남산 떡볶이', set: 'food', lat: 37.5609, lng: 126.9839 },
   { id: 'conv-golmok', name: '골목 편의점', set: 'convenience', lat: 37.5637, lng: 126.9858 },
@@ -30,7 +61,16 @@ export const SHOPS: readonly Shop[] = [
   { id: 'transit-myeongdong', name: '명동역', set: 'transit', lat: 37.5609, lng: 126.9863 },
 ]
 
-export const isPartner = (shop: Shop): boolean => shop.perk !== undefined
+export const isPartner = (shop: Shop): boolean => shop.coupon !== undefined
+
+/**
+ * 쿠폰이 열렸는가: 그 가게 상황의 한마디로 도장을 하나라도 받았으면 열린다.
+ * 그 상황 한마디가 아직 없으면(콘텐츠 전) 도장이 하나라도 있으면 열린다
+ */
+export function couponOpen(shop: Shop, setStampCount: number, setPhraseCount: number, allStampCount: number): boolean {
+  if (!isPartner(shop)) return false
+  return setPhraseCount > 0 ? setStampCount > 0 : allStampCount > 0
+}
 
 /** 두 지점 사이 거리 (미터, 하버사인) */
 export function distanceM(a: LatLng, b: LatLng): number {
