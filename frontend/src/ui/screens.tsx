@@ -15,6 +15,22 @@ type Result = Promise<string | null>
 
 const stampOf = (stamps: Stamp[], phraseId: string) => stamps.find((s) => s.phraseId === phraseId)
 
+/** 첫 화면. 브랜드와 큰 낙관 하나, 「はじめる」만 (QR 로그인은 뒤에서 이미 진행 중) */
+export function Landing({ onStart }: { onStart: () => void }) {
+  return (
+    <main className="page landing">
+      <h1 className="brand">{JA.appName}</h1>
+      <div className="landing-seal" aria-hidden="true">
+        <span className="stamped-glow" />
+        <Seal animal="tiger" name={null} size="big" framed decorative />
+      </div>
+      <button className="btn btn-bottom" type="button" onClick={onStart}>
+        {JA.landing.start}
+      </button>
+    </main>
+  )
+}
+
 /** notice: 로그인 화면 아래 알림 (QR 실패, 로그인 끊김). 직접 로그인하면 그 결과로 바뀐다 */
 export function Login({ onSubmit, notice = null }: { onSubmit: (id: string, password: string) => Result; notice?: string | null }) {
   const [id, setId] = useState('')
@@ -355,7 +371,7 @@ export function Loading() {
 }
 
 /** 로그인 뒤 한마디나 내 정보를 못 받았을 때. 다시 시도하거나 로그아웃한다 */
-export function LoadFailed({ message, onRetry, onLogout }: { message: string; onRetry: () => Promise<void>; onLogout: () => void }) {
+export function LoadFailed({ message, onRetry }: { message: string; onRetry: () => Promise<void> }) {
   const [busy, setBusy] = useState(false)
   async function retry() {
     setBusy(true)
@@ -370,9 +386,6 @@ export function LoadFailed({ message, onRetry, onLogout }: { message: string; on
       </p>
       <button className="btn wide" type="button" disabled={busy} onClick={retry}>
         {busy ? JA.load.busy : JA.load.retry}
-      </button>
-      <button className="link" type="button" disabled={busy} onClick={onLogout}>
-        {JA.board.logout}
       </button>
     </main>
   )
@@ -517,16 +530,14 @@ export function Book({
   stamps,
   phrases,
   onBack,
-  onLogout,
-  guest = false,
+  onTry,
 }: {
   profile: Profile
   stamps: Stamp[]
   phrases: Phrase[]
   onBack: () => void
-  onLogout: () => void
-  /** 게스트 계정은 로그아웃하면 이 도장첩으로 돌아올 수 없다. 확인 문구로 알린다 */
-  guest?: boolean
+  /** 아직인 장에서 그 한마디 카드로 바로 간다 */
+  onTry: (p: Phrase) => void
 }) {
   const p = bookProgress(stamps, phrases)
   /** null = 표지 */
@@ -555,13 +566,6 @@ export function Book({
     setPage(next)
   }
 
-  // 한마디판의 도장첩 링크 옆에 있으면 잘못 누르기 쉬워서 표지 맨 아래에 둔다 (폰을 다음 사람에게 넘길 때)
-  const logout = (
-    <button className="link logout" type="button" onClick={() => window.confirm(guest ? JA.board.logoutConfirmGuest : JA.board.logoutConfirm) && onLogout()}>
-      {JA.board.logout}
-    </button>
-  )
-
   if (page === null) {
     return (
       <main className="page stack book">
@@ -585,8 +589,6 @@ export function Book({
           </button>
         </div>
         <p className="lit-count">{JA.board.lit(p.count, p.total)}</p>
-        <p className="muted book-hint">{JA.book.open}</p>
-        {logout}
       </main>
     )
   }
@@ -619,7 +621,13 @@ export function Book({
           {ph.ko}
         </p>
         <p className="leaf-ja">{ph.ja}</p>
-        {s && <p className="leaf-time">{formatStampTime(s.at)}</p>}
+        {s ? (
+          <p className="leaf-time">{formatStampTime(s.at)}</p>
+        ) : (
+          <button className="btn leaf-try" type="button" onClick={() => onTry(ph)}>
+            {JA.book.tryIt}
+          </button>
+        )}
       </article>
       {last && p.complete && (
         <div className="complete">
