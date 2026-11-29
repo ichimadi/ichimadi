@@ -63,7 +63,7 @@ erDiagram
 
 ## 2. 테이블 정의
 
-### `users`: 미리 발급한 계정
+### `users`: 미리 발급한 계정과 게스트 계정
 
 | 컬럼 | 타입 | 제약 | 설명 |
 |---|---|---|---|
@@ -73,6 +73,10 @@ erDiagram
 | `role` | `user_role` | NOT NULL | 통계(P2)에서 `judge`·`spare`만 센다 |
 | `ja_name` | `TEXT` | NULL | 운영 메모. API로 내보내지 않는다 |
 | `created_at` | `TIMESTAMPTZ` | NOT NULL, default `now()` | |
+
+- 비밀번호 없는 계정은 `password_hash`에 bcrypt가 아닌 `!`를 넣는다(`UNUSABLE_PASSWORD_HASH`). 로그인 API로는 들어갈 수 없다.
+  - 게스트 계정([ADR-007](../adr/ADR-007-guest-accounts.md)): `login_id` = `guest-` + 무작위 12자리 16진수, `role` = `spare`. `POST /api/auth/guest`가 만든다.
+  - 더미 계정(P2 발표용): `login_id` = `dummy-001`…, `role` = `spare`. `scripts/seed_demo_stats.py`가 만들고 `--remove`로 지운다.
 
 ### `stamp_profiles`: 내 도장 모양
 
@@ -189,4 +193,4 @@ attempt_result: understood | retry
 | (없음) | `phrases.label` | FE PR #2에서 `phrases.json`에 추가됨 |
 | `korean_name` NULL 또는 이름 | `''`(이름 패스)도 허용 | FE PR #2, ADR-002 |
 | `attempts` | 보류 | ADR-001 H-2 |
-| 뷰 `phrase_stats`, `event_stats` | P2 때 | 범위 밖 |
+| 뷰 `phrase_stats`, `event_stats` | 뷰 없이 쿼리로 (P2) | `services/stats.py`가 집계한다. 마이그레이션 없음. API 명세 §12 |

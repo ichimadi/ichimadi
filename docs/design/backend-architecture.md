@@ -19,8 +19,10 @@
 | `addStamp` | `POST /api/me/stamps` | M6 「알아들었어요」, M7 |
 | (새로) 카테고리·한마디 받기 | `GET /api/phrase-sets`, `GET /api/phrases` | 한마디판·카드 |
 | (새로) 이름 후보 받기 | `POST /api/names/suggest` | 한국식 이름 도장 |
+| (새로) 통계 받기 | `GET /api/stats` | P2 「n명이 통했어요」 |
+| (새로) 게스트로 시작 (기본 꺼짐) | `POST /api/auth/guest` | QR 공용 주소 ([ADR-007](../adr/ADR-007-guest-accounts.md)) |
 
-**만들지 않는 것**: 회원가입·관리자 API, 통계 API(P2, 승환), attempts(보류 H-2), 한마디 문장 생성(LLM은 이름 후보에만 쓴다).
+**만들지 않는 것**: 회원가입·관리자 API(예외는 게스트 자동 발급 하나, 기본 꺼짐, ADR-007), attempts(보류 H-2), 한마디 문장 생성(LLM은 이름 후보에만 쓴다).
 
 ## 2. 시스템 구성
 
