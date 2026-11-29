@@ -1713,6 +1713,55 @@ ol {
 }
 
 /* 도장첩 책장: 나무 책장 한 칸에 상황마다 한 권이 한 줄로 선다 */
+/* 책장도 탭이 화면 맨 아래에 붙게 (board와 같다) */
+.shelf-page {
+  padding-bottom: 0;
+}
+
+/* マップ 탭: 나무 틀 안의 지도 칸. 안쪽(.map-slot)은 지도 담당이 바꾼다 */
+.map-frame {
+  flex-grow: 1;
+  min-height: 0;
+  margin-bottom: 8px;
+  padding: 6px;
+  display: flex;
+  background: var(--wall);
+  border: 6px solid var(--wood);
+  border-radius: 4px;
+}
+
+.map-slot {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  background: var(--hanji);
+  color: var(--hanji-muted);
+  border: 2px dashed var(--frame);
+  border-radius: 4px;
+}
+
+.map-slot svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map-slot-title {
+  font-family: var(--f-mincho);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.map-slot-soon {
+  font-size: 0.85rem;
+}
+
 .shelf-title {
   font-size: 1.6rem;
   letter-spacing: 0.1em;

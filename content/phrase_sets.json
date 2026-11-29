@@ -1,6 +1,9 @@
 [
   {"code": "hackathon", "name_ja": "ハッカソン会場"},
+  {"code": "sight", "name_ja": "観光"},
   {"code": "cafe", "name_ja": "カフェ"},
+  {"code": "shopping", "name_ja": "買い物"},
+  {"code": "food", "name_ja": "食事"},
   {"code": "convenience", "name_ja": "コンビニ"},
-  {"code": "transit", "name_ja": "電車・バス・タクシー"}
+  {"code": "transit", "name_ja": "交通"}
 ]
