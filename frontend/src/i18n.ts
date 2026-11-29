@@ -15,7 +15,7 @@ export const JA = {
   guide: {
     title: '使い方',
     theme: ['ここで', '昼と夜', 'を切り替え'] as const,
-    window: ['窓をタップすると', 'ひとことカード', 'が開きます'] as const,
+    window: ['窓をタップすると', 'その場面のひとこと', 'が開きます'] as const,
     book: ['集めたハンコは', 'スタンプ帳', 'で見られます'] as const,
     say: ['聞いてから、', '韓国語で相手に', '言ってみましょう'] as const,
     said: ['言ったら押して、', '画面を相手に見せて', 'ください'] as const,
@@ -99,6 +99,22 @@ export const JA = {
     listen: '▶ 音声で聞く',
     reply: '相手はこう返すかも',
     said: '言ってみた！相手に見せる',
+    /** P2 통계: 이 한마디로 도장을 받은 사람 수 */
+    heard: (n: number) => `${n}人に通じました`,
+  },
+  /** P3 서울편: 상황 고르기, 상황 한마디판, 책장, 상황 도장첩 */
+  seoul: {
+    title: 'ソウル編',
+    lit: (n: number, total: number) => `灯りがともったのは ${n} / ${total}`,
+    hint: '場面を選んで、ひとことを開けよう',
+    toPlaces: '← 場面へ',
+    shelf: 'スタンプ帳',
+    shelfLit: (done: number, total: number) => `完成した帳 ${done} / ${total}`,
+    toShelf: '← 本棚へ',
+    bookTitle: (name: string) => `${name}帖`,
+    openBook: (name: string) => `${name}帖を開く`,
+    seal: (name: string) => `${name}の印`,
+    filled: (name: string, n: number, total: number) => `${name}の印に朱がたまりました ${n} / ${total}`,
   },
   partner: {
     show: 'この画面を相手に見せてください',

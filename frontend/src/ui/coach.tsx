@@ -94,8 +94,8 @@ export const GUIDES = {
   },
   stamped: {
     marks: [
-      { sel: '.stamped-actions .btn:first-child', text: JA.guide.toBook },
-      { sel: '.stamped-actions .btn-outline', text: JA.guide.toBoard, below: true },
+      { sel: '.stamped-actions .btn:first-child', text: JA.guide.toBoard },
+      { sel: '.stamped-actions .btn-outline', text: JA.guide.toBook, below: true },
     ],
   },
   book: {

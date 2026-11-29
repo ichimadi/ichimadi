@@ -4,7 +4,7 @@ import { createStampOutbox } from './api/stampOutbox.ts'
 import { temporaryNameGenerator } from './core/nameGenerator.ts'
 import { createLocalStore, type KeyValueStorage } from './core/store.ts'
 import { TRIAL_ACCOUNTS } from './data/accounts.ts'
-import { PHRASES } from './data/phrases.ts'
+import { ALL_PHRASES } from './data/phrases.ts'
 import type { Mode } from './main.tsx'
 
 const SESSION_KEY = 'ichimadi:session'
@@ -35,6 +35,7 @@ export function localMode(storage: KeyValueStorage): Mode {
       },
     },
     generateNames: temporaryNameGenerator,
-    loadPhrases: async () => PHRASES,
+    // P3 서울편: 서버 모드처럼 카테고리 전부를 주고 화면이 상황별로 나눈다
+    loadPhrases: async () => ALL_PHRASES,
   }
 }

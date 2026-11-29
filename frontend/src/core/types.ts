@@ -16,6 +16,8 @@ export type Phrase = {
   reply: string
   replyKana: string
   replyJa: string
+  /** 카테고리 코드 (서버의 set_code). 없으면 행사장(hackathon) */
+  set?: string
 }
 
 /** 처음 로그인할 때 설정 화면 하나에서 같이 정한다. 둘 다 정해야 한마디판으로 간다. */
@@ -62,6 +64,12 @@ export type NameGenerator = (fullName: string) => Promise<NameCandidate[]>
 
 /** 한마디 목록을 받는 자리. 로그인 직후 한 번 부른다. 못 받으면 던진다 (화면이 다시 시도하게 한다) */
 export type PhraseSource = () => Promise<Phrase[]>
+
+/**
+ * 「n人に通じました」: 한마디 id → 그 한마디로 도장을 받은 사람 수 (P2 통계).
+ * 카드를 열 때 뒤에서 부르고, 못 받으면 던진다 (그 줄만 숨긴다). 오프라인 시연 모드에는 없다
+ */
+export type HeardSource = () => Promise<Map<string, number>>
 
 /** 로그인 직후 갈 화면 */
 export type FirstScreen = 'setup' | 'board'

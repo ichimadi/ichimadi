@@ -3,6 +3,9 @@
 import type { Phrase } from '../core/types.ts'
 import data from '../../../content/phrases.json' with { type: 'json' }
 
-// content/phrases.json에는 다른 카테고리(cafe 등)도 들어 있다. 한마디판은 행사장 세트만 쓴다. set이 없으면 hackathon (ADR-003, seed.py와 같은 규칙)
+// set이 없으면 hackathon (ADR-003, seed.py와 같은 규칙)
 const rows: Array<Phrase & { set?: string }> = data
+/** 모든 카테고리. 서버의 GET /api/phrases(set_code 없음)와 같다 */
+export const ALL_PHRASES: Phrase[] = rows.map((p) => ({ ...p, set: p.set ?? 'hackathon' }))
+/** 행사장 세트만 */
 export const PHRASES: Phrase[] = rows.filter((p) => (p.set ?? 'hackathon') === 'hackathon')

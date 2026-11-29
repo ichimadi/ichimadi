@@ -1,16 +1,23 @@
 // 화면 흐름. 지금 어느 화면인지는 이 상태 하나가 정한다. 저장은 App이 Store로 하고 결과만 이벤트로 넣는다.
+// P3 서울편: 한마디판(board)은 상황 고르기, 상황을 누르면 그 상황의 한마디판(set). 도장첩은 상황마다 한 권, 책장(shelf)에서 고른다.
 import type { FirstScreen, Phrase, Profile, Stamp } from '../core/types.ts'
 import { firstScreen } from '../core/session.ts'
-import { bookProgress } from '../core/stamps.ts'
+import { phrasesOf, setProgress, VENUE_SET } from '../core/seoul.ts'
 
 export type Screen =
   | { kind: 'setup' }
+  /** 상황 고르기 (観光 · カフェ …) */
   | { kind: 'board' }
+  /** 한 상황의 한마디판 */
+  | { kind: 'set'; set: string }
   | { kind: 'opening'; phrase: Phrase }
   | { kind: 'card'; phrase: Phrase }
   | { kind: 'partner'; phrase: Phrase }
   | { kind: 'stamped'; phrase: Phrase }
-  | { kind: 'book'; closed: boolean }
+  /** 도장첩 책장 */
+  | { kind: 'shelf' }
+  /** 한 상황의 도장첩 */
+  | { kind: 'book'; set: string; closed: boolean }
 
 /**
  * phrases는 로그인 직후 받아 둔 한마디. 카드는 여기서만 읽으므로 네트워크를 기다리지 않는다.
@@ -33,6 +40,8 @@ export type State = Session | null
 export type Event =
   | { type: 'signedIn'; accountId: string; profile: Profile; stamps: Stamp[]; phrases: Phrase[]; first: FirstScreen }
   | { type: 'profileSaved'; profile: Profile }
+  /** 상황 고르기에서 상황 하나를 연다 */
+  | { type: 'openSet'; set: string }
   | { type: 'openPouch'; phrase: Phrase; instant: boolean }
   | { type: 'pouchOpened' }
   | { type: 'said' }
@@ -43,18 +52,45 @@ export type Event =
   | { type: 'stampsSynced'; accountId: string; stamps: Stamp[] }
   /** 서버가 없는 한마디라고 해서 버린 도장 */
   | { type: 'stampDropped'; accountId: string; phraseId: string; message: string }
+  /** 상황 고르기로 */
   | { type: 'toBoard' }
-  | { type: 'toBook' }
+  /** 지금 한마디(또는 도장첩)의 상황 한마디판으로 */
+  | { type: 'toSet' }
+  | { type: 'toShelf' }
+  /** set이 없으면 지금 한마디(또는 상황)의 도장첩 */
+  | { type: 'toBook'; set?: string }
   | { type: 'closeBook' }
   | { type: 'openBook' }
   | { type: 'signOut' }
   /** 브라우저 뒤로 가기 (안드로이드 뒤로 버튼, iOS 스와이프) */
   | { type: 'back' }
 
-/** 한마디판보다 깊은 화면. 들어갈 때 브라우저 기록을 하나 쌓아 뒤로 가기가 앱 밖으로 나가지 않게 한다 */
+/** 상황 고르기보다 깊은 화면. 들어갈 때 브라우저 기록을 하나 쌓아 뒤로 가기가 앱 밖으로 나가지 않게 한다 */
 export const isDeep = (screen: Screen) => screen.kind !== 'setup' && screen.kind !== 'board'
 
-/** 뒤로 가기로 한 단계 돌아갈 화면. 카드→판, 상대방→카드, 도장·도장첩→판 */
+/** 한마디가 속한 상황. set이 없으면 행사장 (서버·시드와 같은 규칙) */
+const setOf = (phrase: Phrase): string => phrase.set ?? VENUE_SET.code
+
+/** 한마디가 속한 상황의 한마디판 */
+const setScreenOf = (phrase: Phrase): Screen => ({ kind: 'set', set: setOf(phrase) })
+
+/** 지금 화면이 가리키는 상황 */
+function currentSet(s: Screen): string | undefined {
+  switch (s.kind) {
+    case 'set':
+    case 'book':
+      return s.set
+    case 'opening':
+    case 'card':
+    case 'partner':
+    case 'stamped':
+      return setOf(s.phrase)
+    default:
+      return undefined
+  }
+}
+
+/** 뒤로 가기로 한 단계 돌아갈 화면. 카드·도장→상황 한마디판, 상대방→카드, 도장첩→책장, 책장·상황 한마디판→상황 고르기 */
 function backFrom(s: Screen): Screen {
   switch (s.kind) {
     case 'partner':
@@ -62,7 +98,11 @@ function backFrom(s: Screen): Screen {
     case 'opening':
     case 'card':
     case 'stamped':
+      return setScreenOf(s.phrase)
     case 'book':
+      return { kind: 'shelf' }
+    case 'set':
+    case 'shelf':
       return { kind: 'board' }
     default:
       return s
@@ -87,9 +127,11 @@ export function reduce(state: State, e: Event): State {
   switch (e.type) {
     case 'profileSaved':
       return s.kind === 'setup' ? { ...state, profile: e.profile, screen: { kind: firstScreen(e.profile) } } : state
+    case 'openSet':
+      return s.kind === 'board' && phrasesOf(state.phrases, e.set).length > 0 ? go({ kind: 'set', set: e.set }) : state
     case 'openPouch': {
       // 도장첩의 아직인 장에서도 바로 그 한마디 카드로 간다
-      if (s.kind !== 'board' && s.kind !== 'book') return state
+      if (s.kind !== 'set' && s.kind !== 'book') return state
       const id = e.phrase.id
       const seen = state.opened.includes(id) || state.stamps.some((st) => st.phraseId === id)
       return {
@@ -111,13 +153,23 @@ export function reduce(state: State, e: Event): State {
       return { ...state, stamps, stampNotice: null, screen: { kind: 'stamped', phrase: s.phrase } }
     }
     case 'toBoard':
-      return s.kind === 'card' || s.kind === 'stamped' || s.kind === 'book' ? go({ kind: 'board' }) : state
-    case 'toBook':
-      return s.kind === 'board' || s.kind === 'stamped' ? go({ kind: 'book', closed: false }) : state
+      return s.kind === 'set' || s.kind === 'shelf' ? go({ kind: 'board' }) : state
+    case 'toSet': {
+      if (s.kind !== 'card' && s.kind !== 'stamped' && s.kind !== 'book') return state
+      const set = currentSet(s)
+      return set ? go({ kind: 'set', set }) : state
+    }
+    case 'toShelf':
+      return s.kind === 'board' || s.kind === 'set' || s.kind === 'book' ? go({ kind: 'shelf' }) : state
+    case 'toBook': {
+      if (s.kind !== 'shelf' && s.kind !== 'set' && s.kind !== 'stamped') return state
+      const set = e.set ?? currentSet(s)
+      return set && phrasesOf(state.phrases, set).length > 0 ? go({ kind: 'book', set, closed: false }) : state
+    }
     case 'closeBook':
-      return s.kind === 'book' && bookProgress(state.stamps, state.phrases).complete ? go({ kind: 'book', closed: true }) : state
+      return s.kind === 'book' && setProgress(state.stamps, state.phrases, s.set).complete ? go({ ...s, closed: true }) : state
     case 'openBook':
-      return s.kind === 'book' ? go({ kind: 'book', closed: false }) : state
+      return s.kind === 'book' ? go({ ...s, closed: false }) : state
     case 'back':
       return isDeep(s) ? go(backFrom(s)) : state
   }
