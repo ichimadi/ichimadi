@@ -31,12 +31,15 @@ export function MapScreen({
   stamps,
   phrases,
   onOpen,
+  onPhrase,
   onPouch,
   onBook,
 }: {
   stamps: Stamp[]
   phrases: Phrase[]
   onOpen: (set: string) => void
+  /** 시트의 한마디를 누르면 상황 한마디판에서 복주머니를 누른 것과 같은 카드로 */
+  onPhrase: (phrase: Phrase) => void
   onPouch: () => void
   onBook: () => void
 }) {
@@ -181,7 +184,7 @@ export function MapScreen({
         </div>
       </section>
       <Tabs on="map" onPouch={onPouch} onBook={onBook} />
-      {picked && <ShopSheet key={picked.id} shop={picked} stamps={stamps} phrases={phrases} onOpen={onOpen} onClose={() => setPicked(null)} />}
+      {picked && <ShopSheet key={picked.id} shop={picked} stamps={stamps} phrases={phrases} onOpen={onOpen} onPhrase={onPhrase} onClose={() => setPicked(null)} />}
     </main>
   )
 }
@@ -191,12 +194,14 @@ function ShopSheet({
   stamps,
   phrases,
   onOpen,
+  onPhrase,
   onClose,
 }: {
   shop: Shop
   stamps: Stamp[]
   phrases: Phrase[]
   onOpen: (set: string) => void
+  onPhrase: (phrase: Phrase) => void
   onClose: () => void
 }) {
   const [staff, setStaff] = useState(false)
@@ -267,10 +272,12 @@ function ShopSheet({
           <ul className="sheet-phrases">
             {list.slice(0, PREVIEW).map((ph) => (
               <li key={ph.id}>
-                <span className="ko" lang="ko">
-                  {ph.ko}
-                </span>
-                <span className="muted">{ph.ja}</span>
+                <button className="sheet-phrase" type="button" onClick={() => onPhrase(ph)}>
+                  <span className="ko" lang="ko">
+                    {ph.ko}
+                  </span>
+                  <span className="muted">{ph.ja}</span>
+                </button>
               </li>
             ))}
           </ul>

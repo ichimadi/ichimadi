@@ -324,6 +324,7 @@ export function App({
             stamps={stamps}
             phrases={phrases}
             onOpen={(set) => dispatch({ type: 'openSet', set })}
+            onPhrase={(phrase) => dispatch({ type: 'openPouch', phrase, instant: reducedMotion() })}
             onPouch={() => dispatch({ type: 'toBoard' })}
             onBook={() => dispatch({ type: 'toShelf' })}
           />
@@ -358,6 +359,7 @@ export function App({
     case 'check':
       return scene(
         <Check
+          first={screen.first === true}
           onBack={() => dispatch({ type: 'toBoard' })}
           // 추천표(번들)에서 찾으므로 네트워크를 기다리지 않는다 (ADR-006)
           onSubmit={(answers) => dispatch({ type: 'recommendReady', result: recommend(answers, phrases, RECOMMEND_TABLE) })}

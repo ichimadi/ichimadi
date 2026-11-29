@@ -2355,6 +2355,21 @@ ol {
   padding-bottom: 0;
 }
 
+.sheet-phrase {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .sheet-phrases .ko {
   font-family: var(--f-ko-mincho);
   font-size: 1.1rem;

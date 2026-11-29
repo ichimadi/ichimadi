@@ -12,7 +12,8 @@ type Step = 'basic' | 'words'
  * 진단 2단계. ① 목적·동행(선택) → ② 知ってる韓国語(아는 단어 탭).
  * 레벨은 ② 탭 결과를 묶음별로 세어 규칙이 정한다(core/recommend.ts levelOfProfile, 가짜 단어로 과장 보정)(core/recommend.ts skillOf). 결과는 추천표에서 찾으므로 기다리지 않는다
  */
-export function Check({ onSubmit, onBack }: { onSubmit: (answers: Answers) => void; onBack: () => void }) {
+/** first: 처음 도장·이름을 정한 바로 다음이면 뒤로 가기 대신 「あとで」(상황 고르기로) */
+export function Check({ onSubmit, onBack, first = false }: { onSubmit: (answers: Answers) => void; onBack: () => void; first?: boolean }) {
   const [step, setStep] = useState<Step>('basic')
   const [purpose, setPurpose] = useState<Purpose | null>(null)
   const [companion, setCompanion] = useState<Companion | null>(null)
@@ -28,7 +29,7 @@ export function Check({ onSubmit, onBack }: { onSubmit: (answers: Answers) => vo
   return (
     <main className="page stack check">
       <button className="link back" type="button" onClick={back}>
-        {step === 'basic' ? JA.check.back : JA.check.prev}
+        {step === 'basic' ? (first ? JA.check.later : JA.check.back) : JA.check.prev}
       </button>
       <p className="label check-step">{JA.check.step(step === 'basic' ? 1 : 2)}</p>
       {step === 'basic' && (

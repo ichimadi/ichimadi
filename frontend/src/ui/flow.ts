@@ -24,7 +24,8 @@ export type Screen =
   /** 한 상황의 도장첩 */
   | { kind: 'book'; set: string; closed: boolean }
   /** P4 레벨 진단 2단계 → 결과(추천 1~3개). 홈(상황 고르기)의 버튼으로만 들어온다 (첫 진입 흐름에는 없다) */
-  | { kind: 'check' }
+  /** first: 처음 도장·이름을 정한 바로 다음. 뒤로 가기 버튼이 「あとで」가 된다 */
+  | { kind: 'check'; first?: boolean }
   | { kind: 'recommended'; result: Recommendation }
 
 /**
@@ -151,12 +152,14 @@ export function reduce(state: State, e: Event): State {
 
   switch (e.type) {
     case 'profileSaved':
-      return s.kind === 'setup' ? { ...state, profile: e.profile, screen: { kind: firstScreen(e.profile) } } : state
+      if (s.kind !== 'setup') return state
+      // 도장·이름을 처음 정하면 바로 레벨 진단(P4). 건너뛰면 상황 고르기
+      return { ...state, profile: e.profile, screen: firstScreen(e.profile) === 'board' ? { kind: 'check', first: true } : { kind: 'setup' } }
     case 'openSet':
       return (s.kind === 'board' || s.kind === 'map') && phrasesOf(state.phrases, e.set).length > 0 ? go({ kind: 'set', set: e.set }) : state
     case 'openPouch': {
-      // 도장첩의 아직인 장에서도 바로 그 한마디 카드로 간다
-      if (s.kind !== 'set' && s.kind !== 'book') return state
+      // 도장첩의 아직인 장, マップ 가게 시트의 한마디에서도 상황 한마디판과 같은 길(복주머니 → 카드)로 간다
+      if (s.kind !== 'set' && s.kind !== 'book' && s.kind !== 'map') return state
       const id = e.phrase.id
       const seen = state.opened.includes(id) || state.stamps.some((st) => st.phraseId === id)
       return {
