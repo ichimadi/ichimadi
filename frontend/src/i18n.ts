@@ -20,7 +20,7 @@ export const JA = {
     say: ['聞いてから、', '韓国語で相手に', '言ってみましょう'] as const,
     said: ['言ったら押して、', '画面を相手に見せて', 'ください'] as const,
     partnerShow: ['この画面を', '相手に見せて', 'ください'] as const,
-    partnerOk: ['通じたら相手が', '「わかった」', '、伝わらなければ「もう一度」を押します'] as const,
+    partnerOk: ['通じたら相手が', '「わかりました」', '、伝わらなければ「もう一度」を押します'] as const,
     toBook: ['集めたハンコは', 'スタンプ帳', 'で見られます'] as const,
     toBoard: ['次の窓を選ぶなら', 'ひとこと', 'に戻ります'] as const,
     tome: ['表紙をタップして開き、', '左右にめくります', '。'] as const,
@@ -88,7 +88,6 @@ export const JA = {
     book: 'スタンプ帳',
     done: '通じた',
     pending: (n: number) => `保存待ち ${n}件 · 通信が戻ったら自動で保存します`,
-    recommend: 'わたしに合う一言',
   },
   opening: {
     label: '開けています…',
@@ -99,6 +98,7 @@ export const JA = {
     meaning: '意味',
     when: '使うとき',
     listen: '▶ 音声で聞く',
+    playing: '♪ 再生中…',
     reply: '相手はこう返すかも',
     said: '言ってみた！相手に見せる',
     backToResult: '← おすすめへ',
@@ -144,6 +144,9 @@ export const JA = {
   },
   partner: {
     show: 'この画面を相手に見せてください',
+    /** 상대방 버튼(한국어) 아래 작은 일본어 뜻 */
+    okJa: 'わかりました',
+    againJa: 'もう一度',
   },
   stamped: {
     title: '通じた！',
@@ -156,8 +159,6 @@ export const JA = {
   /** P4 레벨 진단. 선택지 순서가 추천표의 값(0·1·2)이다 */
   check: {
     back: '← ひとことへ',
-    /** 처음 진단에서 건너뛰기 */
-    later: 'あとで →',
     title: 'わたしに合う一言',
     lead: '2つのステップで、今日のあなたに合うひとことを選びます',
     step: (n: number) => `ステップ ${n} / 2`,
@@ -175,8 +176,8 @@ export const JA = {
     submit: 'ひとことを選んでもらう',
   },
   recommend: {
-    /** 결과 아래 큰 버튼: 상황 고르기(아래 탭 화면)로 */
-    next: 'ひとことをはじめる',
+    back: '← ひとことへ',
+    toMain: 'マップへ進む',
     yourLevel: 'あなたのレベル',
     level: (n: number) => `レベル${n}`,
     levelName: ['はじめの一歩', 'すこし話せる', '会話にチャレンジ'],

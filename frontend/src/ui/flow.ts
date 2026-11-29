@@ -23,10 +23,12 @@ export type Screen =
   | { kind: 'map' }
   /** 한 상황의 도장첩 */
   | { kind: 'book'; set: string; closed: boolean }
-  /** P4 레벨 진단 2단계 → 결과(추천 1~3개). 홈(상황 고르기)의 버튼으로만 들어온다 (첫 진입 흐름에는 없다) */
-  /** first: 처음 도장·이름을 정한 바로 다음. 뒤로 가기 버튼이 「あとで」가 된다 */
+  /**
+   * P4 레벨 진단 2단계 → 결과(추천 1~3개). 홈(상황 고르기)의 버튼으로 들어오고,
+   * 도장을 처음 정한 직후에도 한 번 거친다(first: 결과 뒤에 메인(マップ)으로 간다)
+   */
   | { kind: 'check'; first?: boolean }
-  | { kind: 'recommended'; result: Recommendation }
+  | { kind: 'recommended'; result: Recommendation; first?: boolean }
 
 /**
  * phrases는 로그인 직후 받아 둔 한마디. 카드는 여기서만 읽으므로 네트워크를 기다리지 않는다.
@@ -80,6 +82,8 @@ export type Event =
   | { type: 'openRecommended'; phrase: Phrase }
   /** 결과에서 연 카드의 「← おすすめへ」 */
   | { type: 'toResult' }
+  /** 첫 진입의 레벨 진단을 마치고 메인(マップ)으로 */
+  | { type: 'finishFirstCheck' }
   | { type: 'closeBook' }
   | { type: 'openBook' }
   | { type: 'signOut' }
@@ -157,7 +161,7 @@ export function reduce(state: State, e: Event): State {
   switch (e.type) {
     case 'profileSaved':
       if (s.kind !== 'setup') return state
-      // 도장·이름을 처음 정하면 바로 레벨 진단(P4). 건너뛰면 상황 고르기
+      // 도장을 정했으면 레벨 진단을 한 번 거친 뒤 메인(マップ)으로
       return { ...state, profile: e.profile, screen: firstScreen(e.profile) === 'board' ? { kind: 'check', first: true } : { kind: 'setup' } }
     case 'openSet':
       if ((s.kind !== 'board' && s.kind !== 'map') || phrasesOf(state.phrases, e.set).length === 0) return state
@@ -202,11 +206,15 @@ export function reduce(state: State, e: Event): State {
       return set && phrasesOf(state.phrases, set).length > 0 ? go({ kind: 'book', set, closed: false }) : state
     }
     case 'openCheck':
+      // 첫 진입 결과에서 다시 하면 첫 진입 흐름을 그대로 잇는다
+      if (s.kind === 'recommended' && s.first) return go({ kind: 'check', first: true })
       return s.kind === 'board' || s.kind === 'recommended' ? go({ kind: 'check' }) : state
     case 'recommendReady':
-      return s.kind === 'check' ? go({ kind: 'recommended', result: e.result }) : state
+      return s.kind === 'check' ? go({ kind: 'recommended', result: e.result, ...(s.first ? { first: true } : {}) }) : state
     case 'openRecommended':
       return s.kind === 'recommended' ? go({ kind: 'card', phrase: e.phrase, from: s.result }) : state
+    case 'finishFirstCheck':
+      return (s.kind === 'check' || s.kind === 'recommended') && s.first ? go({ kind: 'map' }) : state
     case 'toResult':
       return s.kind === 'card' && s.from ? go({ kind: 'recommended', result: s.from }) : state
     case 'closeBook':

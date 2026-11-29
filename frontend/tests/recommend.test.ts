@@ -126,3 +126,15 @@ test('진단은 판·결과에서만 연다 (첫 진입의 설정 화면에서�
   const recommended = reduce(reduce(onBoard(), { type: 'openCheck' }), { type: 'recommendReady', result })
   assert.deepEqual(reduce(recommended, { type: 'openCheck' })?.screen, { kind: 'check' })
 })
+
+test('첫 진입: 도장을 정하면 레벨 진단 → 결과 → マップ. 다시 해도 첫 진입 흐름, 홈의 버튼으로 연 진단은 マップ로 가지 않는다', () => {
+  const setup = reduce(null, { type: 'signedIn', accountId: 'j02', profile: { animal: null, koreanName: null }, stamps: [], phrases: ALL_PHRASES, first: 'setup' })
+  let s = reduce(setup, { type: 'profileSaved', profile: { animal: 'tiger', koreanName: '양자' } })
+  assert.deepEqual(s?.screen, { kind: 'check', first: true })
+  s = reduce(s, { type: 'recommendReady', result })
+  assert.deepEqual(s?.screen, { kind: 'recommended', result, first: true })
+  assert.deepEqual(reduce(s, { type: 'openCheck' })?.screen, { kind: 'check', first: true })
+  assert.deepEqual(reduce(s, { type: 'finishFirstCheck' })?.screen, { kind: 'map' })
+  const fromHome = reduce(reduce(onBoard(), { type: 'openCheck' }), { type: 'recommendReady', result })
+  assert.equal(reduce(fromHome, { type: 'finishFirstCheck' }), fromHome)
+})

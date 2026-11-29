@@ -183,7 +183,7 @@ test('아래 탭 3개: マップ · 福袋(상황 고르기) · スタンプ帳(
   assert.deepEqual(reduce(fromMap, { type: 'back' })?.screen, { kind: 'set', set: 'cafe' })
 })
 
-test('처음 도장·이름을 정하면 바로 레벨 진단(first). 「あとで」(뒤로 가기)는 상황 고르기', () => {
+test('처음 도장·이름을 정하면 바로 레벨 진단(first). 이미 정한 사람은 진단 없이 상황 고르기', () => {
   const setup = reduce(null, {
     type: 'signedIn',
     accountId: 'j01',

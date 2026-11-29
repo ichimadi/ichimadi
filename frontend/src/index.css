@@ -748,10 +748,22 @@ ol {
   min-height: 44px;
   border: 0;
   background: none;
-  padding: 10px 6px;
-  font-size: 0.9rem;
-  font-weight: 700;
+  min-width: 64px;
+  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--muted);
+}
+
+.tab svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .tab.is-on {
@@ -1026,6 +1038,24 @@ ol {
   color: var(--hanji-ink);
   padding: 6px 16px;
   font-weight: 700;
+  transition: transform 0.1s, background-color 0.15s, color 0.15s;
+}
+
+/* 누르는 순간 눌림, 읽는 동안 채움 + 숨쉬기 */
+.speak:active {
+  transform: scale(0.95);
+}
+
+.speak.is-on {
+  background: var(--hanji-ink);
+  color: var(--hanji);
+  animation: speak-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes speak-pulse {
+  50% {
+    box-shadow: 0 0 0 6px rgba(47, 39, 34, 0.15);
+  }
 }
 
 .reply-ko {
@@ -1104,6 +1134,23 @@ ol {
 .partner-ok:active {
   transform: translateY(3px);
   box-shadow: 0 3px 0 var(--btn-deep);
+}
+
+/* 상대방 버튼: 한국어 아래 작은 일본어 뜻 (내가 무엇을 받는지 알 수 있게) */
+.partner-ok,
+.partner-again {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.partner-ja {
+  font-family: var(--f-ja);
+  font-size: 0.85rem;
+  font-weight: 700;
+  opacity: 0.75;
 }
 
 .partner-again {
@@ -1519,10 +1566,6 @@ ol {
 }
 
 /* P4 맞춤 한마디: 한마디판의 진입 버튼, 진단 3문항, 결과 카드 (DESIGN.md §6) */
-.recommend-open {
-  margin-top: 4px;
-}
-
 .question {
   display: grid;
   gap: 8px;
@@ -1693,12 +1736,27 @@ ol {
   width: 36px;
 }
 
-/* 카드: 「n人に通じました」 (P2 통계) */
-.heard {
-  align-self: flex-start;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--accent);
+/* 한마디판 창 위쪽: 「n人に通じました」 (P2 통계) */
+/* 띠가 있는 창은 낙관·복주머니를 띠 아래로 내린다 */
+.win:has(.win-heard) {
+  padding-top: 30px;
+}
+
+.win-heard {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  white-space: nowrap;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--red);
+  color: var(--seal-cream);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
 /* 상황 도장첩 표지: 라벨 옆 큰 상황 낙관 */
@@ -1736,12 +1794,13 @@ ol {
 }
 .shelf-row {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: flex-end;
   gap: 5px;
   padding: 14px 6px 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.3) 100%), var(--wood);
-  box-shadow: inset 0 10px 14px rgba(0, 0, 0, 0.35);
+  /* 뒤판: 나무색 그대로, 위쪽만 살짝 그늘 */
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.04) 40%, transparent 100%), var(--wood);
+  box-shadow: inset 0 8px 10px rgba(0, 0, 0, 0.18);
 }
 .shelf-board {
   height: 14px;
@@ -1751,7 +1810,8 @@ ol {
 }
 .spine {
   position: relative;
-  flex: 1 1 0;
+  /* 책 한 권 폭. 권수가 많으면 줄어든다 */
+  flex: 0 1 58px;
   min-width: 0;
   height: 288px;
   border: 0;
@@ -1810,7 +1870,8 @@ ol {
   .opening .p-lid,
   .stamp-in,
   .leaf-next,
-  .leaf-prev {
+  .leaf-prev,
+  .speak.is-on {
     animation: none;
   }
   .tome {

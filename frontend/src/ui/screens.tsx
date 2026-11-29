@@ -286,6 +286,7 @@ export function Board({
   backLabel = JA.seoul.toPlaces,
   coupon,
   numbered = true,
+  heard = null,
 }: {
   profile: Profile
   stamps: Stamp[]
@@ -308,6 +309,8 @@ export function Board({
   coupon?: ReactNode
   /** 창 이름 앞 번호(一 二 …). 순서가 없는 서울편 상황에서는 끈다 */
   numbered?: boolean
+  /** 한마디 id → 통한 사람 수 (P2 통계). 1명 이상인 창 위에 「n人に通じました」 */
+  heard?: Map<string, number> | null
 }) {
   const p = bookProgress(stamps, phrases)
   return (
@@ -334,9 +337,11 @@ export function Board({
       <ol className="wall">
         {phrases.map((ph, i) => {
           const got = !!stampOf(stamps, ph.id)
+          const n = heard?.get(ph.id) ?? 0
           return (
             <li key={ph.id}>
               <button className={`win${got ? ' lit' : ''}`} type="button" onClick={() => onOpen(ph)}>
+                {n > 0 && <span className="win-heard">{JA.card.heard(n)}</span>}
                 {got ? (
                   <span role="img" aria-label={JA.board.done}>
                     <Seal animal={profile.animal} name={profile.koreanName} framed decorative />
@@ -433,39 +438,46 @@ function Spoken({ ko, kana, className }: { ko: string; kana: string; className: 
   )
 }
 
-/**
- * stamp: 이미 받은 한마디면 그 도장. 카드 맨 위에 받은 시각을 보인다.
- * heard: 이 한마디로 도장을 받은 사람 수 (P2 통계). 받기 전이거나 못 받았거나 0이면 그 줄을 보이지 않는다
- */
+/** 듣기 버튼이 「再生中」으로 남는 가장 긴 시간. 엔진이 끝을 알리지 않는 기기(일부 iOS)에서도 돌아오게 */
+const SPEAK_MAX_MS = 8000
+
+/** stamp: 이미 받은 한마디면 그 도장. 카드 맨 위에 받은 시각을 보인다 */
 export function Card({
   phrase,
   stamp,
-  heard = null,
   onSaid,
   onBack,
   backLabel = JA.card.back,
 }: {
   phrase: Phrase
   stamp?: Stamp
-  heard?: number | null
   onSaid: () => void
   onBack: () => void
   /** 맞춤 한마디 결과에서 열었으면 「← おすすめへ」 */
   backLabel?: string
 }) {
+  const [speaking, setSpeaking] = useState(false)
+  useEffect(() => {
+    if (!speaking) return
+    const t = setTimeout(() => setSpeaking(false), SPEAK_MAX_MS)
+    return () => clearTimeout(t)
+  }, [speaking])
+  // iOS는 탭 안에서 바로 speak()를 불러야 소리가 난다. 표시는 그 뒤에 바꾼다
+  const listen = () => {
+    if (speakKorean(phrase.ko, undefined, () => setSpeaking(false))) setSpeaking(true)
+  }
   return (
     <main className="page stack">
       <button className="link back" type="button" onClick={onBack}>
         {backLabel}
       </button>
       {stamp && <p className="card-done">{JA.card.done(formatStampTime(stamp.at))}</p>}
-      {heard !== null && heard > 0 && <p className="heard">{JA.card.heard(heard)}</p>}
       <section className="say">
         <Spoken ko={phrase.ko} kana={phrase.kana} className="say-ko" />
         <p className="ja">{phrase.ja}</p>
         {canSpeak() && (
-          <button className="speak" type="button" onClick={() => speakKorean(phrase.ko)}>
-            {JA.card.listen}
+          <button className={`speak${speaking ? ' is-on' : ''}`} type="button" aria-pressed={speaking} onClick={listen}>
+            {speaking ? JA.card.playing : JA.card.listen}
           </button>
         )}
       </section>
@@ -498,9 +510,15 @@ export function Partner({ phrase, onOk, onAgain }: { phrase: Phrase; onOk: () =>
       </div>
       <button className="partner-ok" type="button" onClick={onOk}>
         {PARTNER.ok}
+        <span className="partner-ja" lang="ja">
+          {JA.partner.okJa}
+        </span>
       </button>
       <button className="partner-again" type="button" onClick={onAgain}>
         {PARTNER.again}
+        <span className="partner-ja" lang="ja">
+          {JA.partner.againJa}
+        </span>
       </button>
     </main>
   )

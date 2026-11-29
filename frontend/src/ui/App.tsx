@@ -91,11 +91,11 @@ export function App({
   /** 깊은 화면용으로 쌓은 브라우저 기록이 있는가, 앱이 스스로 되돌린 뒤로 가기인가 */
   const pushed = useRef(false)
   const ignorePop = useRef(false)
-  /** 한마디 id → 통한 사람 수. 카드를 열 때마다 뒤에서 새로 받는다. 카드는 이것을 기다리지 않는다 */
+  /** 한마디 id → 통한 사람 수. 상황 한마디판에 들어갈 때마다 뒤에서 새로 받는다. 한마디판은 이것을 기다리지 않는다 */
   const [heard, setHeard] = useState<Map<string, number> | null>(null)
-  const onCard = state?.screen.kind === 'card'
+  const onSet = state?.screen.kind === 'set' ? state.screen.set : null
   useEffect(() => {
-    if (!onCard || !loadHeard) return
+    if (!onSet || !loadHeard) return
     let live = true
     loadHeard()
       .then((m) => live && setHeard(m))
@@ -105,7 +105,7 @@ export function App({
     return () => {
       live = false
     }
-  }, [onCard, loadHeard])
+  }, [onSet, loadHeard])
 
   // 한마디판보다 깊은 화면에 있는 동안 브라우저 기록을 하나 쌓아 둔다. 앱 안 버튼으로 나오면 그 기록을 되돌린다
   const deep = state !== null && isDeep(state.screen)
@@ -321,7 +321,6 @@ export function App({
           onOpen={(set) => dispatch({ type: 'openSet', set })}
           onShelf={() => dispatch({ type: 'toShelf' })}
           onMap={() => dispatch({ type: 'toMap' })}
-          onRecommend={openCheck}
         />,
         { orb: true, coach: coach('board') },
       )
@@ -349,6 +348,7 @@ export function App({
           notice={stampNotice}
           title={seoulSet(screen.set)?.name ?? JA.appName}
           numbered={false}
+          heard={heard}
           onBack={() => dispatch(state.shop ? { type: 'back' } : { type: 'toBoard' })}
           backLabel={state.shop ? JA.map.backToMap : undefined}
           coupon={shopCoupon(state.shop, screen.set, stamps, phrases)}
@@ -370,8 +370,7 @@ export function App({
     case 'check':
       return scene(
         <Check
-          first={screen.first === true}
-          onBack={() => dispatch({ type: 'toBoard' })}
+          onBack={screen.first ? undefined : () => dispatch({ type: 'toBoard' })}
           // 추천표(번들)에서 찾으므로 네트워크를 기다리지 않는다 (ADR-006)
           onSubmit={(answers) => dispatch({ type: 'recommendReady', result: recommend(answers, phrases, RECOMMEND_TABLE) })}
         />,
@@ -384,6 +383,7 @@ export function App({
           onOpen={(phrase) => dispatch({ type: 'openRecommended', phrase })}
           onRetry={openCheck}
           onBack={() => dispatch({ type: 'toBoard' })}
+          onNext={screen.first ? () => dispatch({ type: 'finishFirstCheck' }) : undefined}
         />,
       )
     case 'opening':
@@ -393,7 +393,6 @@ export function App({
         <Card
           phrase={screen.phrase}
           stamp={stamps.find((s) => s.phraseId === screen.phrase.id)}
-          heard={heard?.get(screen.phrase.id) ?? null}
           onSaid={() => dispatch({ type: 'said' })}
           onBack={() => dispatch(screen.from ? { type: 'toResult' } : { type: 'toSet' })}
           backLabel={screen.from ? JA.card.backToResult : undefined}
