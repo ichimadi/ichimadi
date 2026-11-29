@@ -1826,6 +1826,17 @@ ol {
   align-items: center;
   gap: 8px;
 }
+/* 해커톤 책(MVP 행사장 도장첩)은 서울편 남색 책과 구분되게 초록. 책장 책등과 펼친 표지 둘 다 */
+.book.is-venue .tome {
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 5px),
+    linear-gradient(160deg, #24573a 0%, #1a4229 60%, #12301f 100%);
+}
+.spine.is-venue {
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 5px),
+    linear-gradient(90deg, #12301f 0%, #24573a 30%, #1a4229 75%, #0f2a1a 100%);
+}
 /* 실 제본 띠 (위아래) */
 .spine::before,
 .spine::after {

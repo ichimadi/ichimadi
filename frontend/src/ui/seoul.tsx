@@ -1,7 +1,7 @@
 // P3 서울편 화면: 상황 고르기(Places), 도장첩 책장(Shelf), 상황 낙관(SetSeal). DESIGN.md §6 「P3 서울편」
 import { useId } from 'react'
 import type { Phrase, Stamp } from '../core/types.ts'
-import { activeSets, setProgress, type SeoulSet } from '../core/seoul.ts'
+import { activeSets, setProgress, shelfSets, VENUE_SET, type SeoulSet } from '../core/seoul.ts'
 import { JA } from '../i18n.ts'
 import { Tabs } from './parts.tsx'
 
@@ -140,7 +140,7 @@ export function Shelf({
   onMap: () => void
   onPouch: () => void
 }) {
-  const progress = activeSets(phrases).map((s) => ({ set: s, ...setProgress(stamps, phrases, s.code) }))
+  const progress = shelfSets(phrases).map((s) => ({ set: s, ...setProgress(stamps, phrases, s.code) }))
   const done = progress.filter((p) => p.complete).length
   const count = progress.reduce((n, p) => n + p.count, 0)
   const total = progress.reduce((n, p) => n + p.total, 0)
@@ -154,7 +154,7 @@ export function Shelf({
         <div className="shelf-top" aria-hidden="true" />
         <div className="shelf-row">
           {progress.map((p) => (
-            <button key={p.set.code} className="spine" type="button" onClick={() => onOpen(p.set.code)} aria-label={JA.seoul.openBook(p.set.name)}>
+            <button key={p.set.code} className={`spine${p.set.code === VENUE_SET.code ? ' is-venue' : ''}`} type="button" onClick={() => onOpen(p.set.code)} aria-label={JA.seoul.openBook(p.set.name)}>
               <span className="spine-label">
                 <span className="spine-title">{JA.seoul.bookTitle(p.set.name)}</span>
               </span>
