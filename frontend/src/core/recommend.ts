@@ -11,8 +11,8 @@ export type ReasonCode = 'short_easy' | 'place_match' | 'reply_simple' | 'next_s
 export type Purpose = 'food' | 'shopping' | 'beauty' | 'kpop'
 export const PURPOSES: Purpose[] = ['food', 'shopping', 'beauty', 'kpop']
 
-/** 목적 → 추천표의 장소(P3 서울편 세트). 맞는 세트가 없으면 null(교통·카페·편의점을 섞은 줄) */
-export const PURPOSE_PLACE: Record<Purpose, string | null> = { food: 'cafe', shopping: 'convenience', beauty: null, kpop: null }
+/** 목적 → 추천표의 장소(P3 서울편 상황). 맞는 상황이 없으면 null(交通·観光·買い物를 섞은 줄) */
+export const PURPOSE_PLACE: Record<Purpose, string | null> = { food: 'food', shopping: 'shopping', kpop: 'sight', beauty: null }
 
 /** 동행(진단 ①). 지금은 결과에 담아 두기만 한다. 나중에 음식점·투어·다음 여행 숙소 광고에 쓴다 */
 export type Companion = 'solo' | 'pair' | 'family' | 'group'

@@ -1,35 +1,35 @@
 {
- "status": "draft: 사람이 규칙으로 고른 초안. Gemini 선택 + 일본어 검수로 확정 예정 (ADR-006)",
- "about": "place: 진단 ① 목적에서 정한 세트(グルメ・カフェ→cafe, ショッピング・コスメ→convenience). 美容·K-POP은 null(교통·카페·편의점 섞음). picks는 늘 3개, 쉬운 것부터. transit4(여기 앉으세요)는 여행자가 먼저 할 말이 아니라 뺐다",
+ "status": "draft: 사람이 고른 초안. Gemini 선택 + 일본어 검수로 확정 예정 (ADR-006)",
+ "about": "place: 진단 ① 목적에서 정한 상황(グルメ・カフェ→food, ショッピング・コスメ→shopping, K-POP・推し活→sight). 美容・クリニック은 null(交通·観光·買い物 섞음). 줄마다 3개, 쉬운 것부터. 첫 카드는 그 상황에서 고른다",
  "rows": [
   {
    "skill": 0,
-   "place": "cafe",
+   "place": "food",
    "picks": [
     {
-     "phrase_id": "cafe3",
+     "phrase_id": "food3",
+     "reason_code": "short_easy"
+    },
+    {
+     "phrase_id": "food2",
      "reason_code": "reply_simple"
     },
     {
-     "phrase_id": "cafe6",
-     "reason_code": "short_easy"
-    },
-    {
-     "phrase_id": "cafe4",
-     "reason_code": "short_easy"
+     "phrase_id": "cafe1",
+     "reason_code": "reply_simple"
     }
    ]
   },
   {
    "skill": 1,
-   "place": "cafe",
+   "place": "food",
    "picks": [
     {
-     "phrase_id": "cafe6",
+     "phrase_id": "food4",
      "reason_code": "place_match"
     },
     {
-     "phrase_id": "cafe1",
+     "phrase_id": "food2",
      "reason_code": "place_match"
     },
     {
@@ -40,72 +40,126 @@
   },
   {
    "skill": 2,
-   "place": "cafe",
+   "place": "food",
    "picks": [
     {
-     "phrase_id": "cafe1",
+     "phrase_id": "food1",
      "reason_code": "place_match"
     },
     {
-     "phrase_id": "cafe2",
-     "reason_code": "place_match"
+     "phrase_id": "cafe4",
+     "reason_code": "next_step"
     },
     {
-     "phrase_id": "cafe5",
+     "phrase_id": "cafe3",
      "reason_code": "next_step"
     }
    ]
   },
   {
    "skill": 0,
-   "place": "convenience",
+   "place": "shopping",
    "picks": [
     {
-     "phrase_id": "cvs5",
+     "phrase_id": "shop1",
      "reason_code": "reply_simple"
     },
     {
-     "phrase_id": "cvs4",
+     "phrase_id": "cvs2",
      "reason_code": "short_easy"
     },
     {
-     "phrase_id": "cvs3",
+     "phrase_id": "shop2",
      "reason_code": "short_easy"
     }
    ]
   },
   {
    "skill": 1,
-   "place": "convenience",
+   "place": "shopping",
    "picks": [
     {
+     "phrase_id": "shop2",
+     "reason_code": "place_match"
+    },
+    {
+     "phrase_id": "shop3",
+     "reason_code": "place_match"
+    },
+    {
      "phrase_id": "cvs1",
-     "reason_code": "place_match"
-    },
-    {
-     "phrase_id": "cvs3",
-     "reason_code": "place_match"
-    },
-    {
-     "phrase_id": "cvs2",
      "reason_code": "next_step"
     }
    ]
   },
   {
    "skill": 2,
-   "place": "convenience",
+   "place": "shopping",
    "picks": [
     {
-     "phrase_id": "cvs1",
+     "phrase_id": "shop4",
      "reason_code": "place_match"
     },
     {
-     "phrase_id": "cvs2",
+     "phrase_id": "shop3",
      "reason_code": "place_match"
     },
     {
-     "phrase_id": "cvs6",
+     "phrase_id": "cvs3",
+     "reason_code": "next_step"
+    }
+   ]
+  },
+  {
+   "skill": 0,
+   "place": "sight",
+   "picks": [
+    {
+     "phrase_id": "sight5",
+     "reason_code": "reply_simple"
+    },
+    {
+     "phrase_id": "sight1",
+     "reason_code": "short_easy"
+    },
+    {
+     "phrase_id": "transit3",
+     "reason_code": "reply_simple"
+    }
+   ]
+  },
+  {
+   "skill": 1,
+   "place": "sight",
+   "picks": [
+    {
+     "phrase_id": "sight1",
+     "reason_code": "place_match"
+    },
+    {
+     "phrase_id": "sight2",
+     "reason_code": "place_match"
+    },
+    {
+     "phrase_id": "transit1",
+     "reason_code": "next_step"
+    }
+   ]
+  },
+  {
+   "skill": 2,
+   "place": "sight",
+   "picks": [
+    {
+     "phrase_id": "sight2",
+     "reason_code": "place_match"
+    },
+    {
+     "phrase_id": "sight4",
+     "reason_code": "place_match"
+    },
+    {
+     "phrase_id": "transit4",
      "reason_code": "next_step"
     }
    ]
@@ -114,16 +168,16 @@
    "skill": 0,
    "place": null,
    "picks": [
-    {
-     "phrase_id": "cvs5",
-     "reason_code": "reply_simple"
-    },
     {
      "phrase_id": "transit3",
      "reason_code": "reply_simple"
     },
     {
-     "phrase_id": "cafe3",
+     "phrase_id": "shop1",
+     "reason_code": "reply_simple"
+    },
+    {
+     "phrase_id": "sight5",
      "reason_code": "reply_simple"
     }
    ]
@@ -133,15 +187,15 @@
    "place": null,
    "picks": [
     {
-     "phrase_id": "transit5",
+     "phrase_id": "transit1",
      "reason_code": "short_easy"
     },
     {
-     "phrase_id": "cvs1",
+     "phrase_id": "sight3",
      "reason_code": "next_step"
     },
     {
-     "phrase_id": "cafe1",
+     "phrase_id": "shop4",
      "reason_code": "next_step"
     }
    ]
@@ -151,15 +205,15 @@
    "place": null,
    "picks": [
     {
-     "phrase_id": "transit1",
+     "phrase_id": "sight3",
+     "reason_code": "next_step"
+    },
+    {
+     "phrase_id": "transit4",
      "reason_code": "next_step"
     },
     {
      "phrase_id": "transit2",
-     "reason_code": "next_step"
-    },
-    {
-     "phrase_id": "cafe5",
      "reason_code": "next_step"
     }
    ]

@@ -34,26 +34,28 @@ test('누구나 아는 인사(warmup)는 다 눌러도 레벨을 올리지 않�
 test('추천: 목적의 장소 줄에서 3개, 쉬운 것부터', () => {
   const l1 = recommend(ask([], 'food'), ALL_PHRASES, RECOMMEND_TABLE)
   assert.equal(l1.level, 1)
-  assert.deepEqual(ids(l1), ['cafe3', 'cafe6', 'cafe4'])
+  assert.deepEqual(ids(l1), ['food3', 'food2', 'cafe1'])
   const l2 = recommend(ask(tap({ basic: 2 }), 'shopping'), ALL_PHRASES, RECOMMEND_TABLE)
   assert.equal(l2.level, 2)
-  assert.deepEqual(ids(l2), ['cvs1', 'cvs3', 'cvs2'])
+  assert.deepEqual(ids(l2), ['shop2', 'shop3', 'cvs1'])
   assert.equal(l2.items[0].reason, 'place_match')
-  const mixed = recommend(ask(tap({ basic: 2, talk: 2 }), 'kpop'), ALL_PHRASES, RECOMMEND_TABLE)
-  assert.equal(mixed.level, 3)
-  assert.deepEqual(ids(mixed), ['transit1', 'transit2', 'cafe5'])
-  assert.equal(mixed.purpose, 'kpop')
-  assert.equal(mixed.companion, 'pair')
+  const kpop = recommend(ask(tap({ basic: 2, talk: 2 }), 'kpop'), ALL_PHRASES, RECOMMEND_TABLE)
+  assert.equal(kpop.level, 3)
+  assert.deepEqual(ids(kpop), ['sight2', 'sight4', 'transit4'])
+  assert.equal(kpop.purpose, 'kpop')
+  const mixed = recommend(ask([], 'beauty'), ALL_PHRASES, RECOMMEND_TABLE)
+  assert.deepEqual(ids(mixed), ['transit3', 'shop1', 'sight5'])
+  assert.equal(kpop.companion, 'pair')
 })
 
 test('표의 id가 받아 둔 한마디에 없으면 그 카드만 빼고, 줄이 없으면 빈 결과', () => {
-  const withoutCafe6 = ALL_PHRASES.filter((p) => p.id !== 'cafe6')
-  assert.deepEqual(ids(recommend(ask([], 'food'), withoutCafe6, RECOMMEND_TABLE)), ['cafe3', 'cafe4'])
+  const withoutFood2 = ALL_PHRASES.filter((p) => p.id !== 'food2')
+  assert.deepEqual(ids(recommend(ask([], 'food'), withoutFood2, RECOMMEND_TABLE)), ['food3', 'cafe1'])
   assert.deepEqual(recommend(ask([]), ALL_PHRASES, []).items, [])
   assert.deepEqual(recommend(ask([]), PHRASES, RECOMMEND_TABLE).items, [])
 })
 
-test('추천표: 장소(cafe·convenience·섞음) × 레벨 3 = 9줄, 줄마다 3개, 서울편 세트 id만, 중복 없음, 이유 코드 정해진 값', () => {
+test('추천표: 장소(食事·買い物·観光·섞음) × 레벨 3 = 12줄, 줄마다 3개, 서울편 세트 id만, 중복 없음, 이유 코드 정해진 값', () => {
   const seoul = new Map(ALL_PHRASES.filter((p) => p.set !== 'hackathon').map((p) => [p.id, p.set]))
   const reasons = new Set(['short_easy', 'place_match', 'reply_simple', 'next_step'])
   const places = [...new Set(PURPOSES.map((p) => PURPOSE_PLACE[p]))]
@@ -106,7 +108,7 @@ test('흐름: 판 → 진단 → 결과(기다림 없음) → 카드 → 상대�
   assert.deepEqual(s?.screen, { kind: 'stamped', phrase })
   assert.deepEqual(s!.stamps.map((st) => st.phraseId), [phrase.id])
   // 추천 카드(카페 등)도 그 세트의 진행도에 들어간다
-  assert.equal(setProgress(s!.stamps, ALL_PHRASES, 'cafe').count, 1)
+  assert.equal(setProgress(s!.stamps, ALL_PHRASES, 'food').count, 1)
 })
 
 test('결과는 진단 화면에서만 받는다. 판의 카드는 그대로 판으로 돌아간다', () => {
