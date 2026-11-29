@@ -57,7 +57,9 @@ docker compose logs -f api           # API 로그
 
 ## Git
 
-- 브랜치: `feat/be-<기능>`, `feat/fe-<기능>`, `fix/<내용>`, `infra/<내용>`. `main`에 직접 push하지 않는다.
+- `main`은 서비스 브랜치다. 머지되면 바로 서버에 배포된다. 서비스 수정은 `main`에서 브랜치를 만들고 `main`으로 PR을 보낸다.
+- `dev`는 확장 기능(P2~P4) 브랜치다. 배포되지 않는다. 확장 기능은 `dev`에서 브랜치를 만들고 `dev`로 PR을 보낸다. 서비스에 넣을 때는 `dev` → `main` PR을 연다.
+- 브랜치 이름: `feat/be-<기능>`, `feat/fe-<기능>`, `fix/<내용>`, `infra/<내용>`. `main`과 `dev`에 직접 push하지 않는다.
 - PR은 작게 만든다. PR 설명에 어떤 기능(M1~M7, P2…)인지 적는다.
 - `.env`, 계정 CSV(`*.accounts.csv`), 비밀번호, 토큰은 커밋하지 않는다.
 - 설계를 바꾸는 결정을 했다면 `docs/adr/`에 ADR을 추가하거나 고친다(검토한 대안, 선택 이유, 트레이드오프).
