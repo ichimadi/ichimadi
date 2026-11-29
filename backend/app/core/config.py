@@ -24,14 +24,6 @@ class Settings(BaseSettings):
     # 10초보다 작게 설정해도 GeminiNameGenerator 가 10초로 올린다.
     # FE 는 3초 뒤 자체 규칙으로 대신한다.
     name_suggest_timeout_seconds: float = Field(default=10.0, gt=0)
-    # P4 맞춤 한마디: 후보 id 를 고르기만 하는 짧은 작업이라 가장 빠른 조합을 기본값으로 둔다
-    # (PR #8 실측: gemini-3.5-flash-lite + minimal 9/9 성공, 0.98~1.26초).
-    # 키는 GEMINI_API_KEY 를 같이 쓴다.
-    recommend_gemini_model: str = "gemini-3.5-flash-lite"
-    recommend_thinking_level: Literal["", "minimal", "low", "medium", "high"] = "minimal"
-    # 이름 후보와 같은 이유로 10초보다 작게 설정해도 10초로 올린다.
-    # FE 는 5초 뒤 자체 규칙으로 대신한다.
-    recommend_timeout_seconds: float = Field(default=10.0, gt=0)
 
     @model_validator(mode="after")
     def validate_production_secret(self) -> Self:

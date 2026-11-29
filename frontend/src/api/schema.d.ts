@@ -158,26 +158,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/recommendations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 레벨 진단과 맞춤 한마디 3개 (P4)
-         * @description 진단 답(한글·한국어·장소)으로 레벨을 규칙으로 정하고, 검수된 활성 한마디 중 3개를 고른다. LLM 은 후보 id 와 이유 코드만 고르며, 실패하면 규칙으로 골라 항상 200 (source=rule).
-         */
-        post: operations["recommend_api_recommendations_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -423,69 +403,6 @@ export interface components {
             animal: string | null;
             /** Korean Name */
             korean_name: string | null;
-        };
-        /**
-         * RecommendationRequest
-         * @example {
-         *       "hangul": 0,
-         *       "korean": 1,
-         *       "places": [
-         *         "cafe",
-         *         "transit"
-         *       ]
-         *     }
-         */
-        RecommendationRequest: {
-            /** Hangul */
-            hangul: number;
-            /** Korean */
-            korean: number;
-            /** Places */
-            places?: string[];
-        };
-        /**
-         * RecommendationResponse
-         * @example {
-         *       "items": [
-         *         {
-         *           "phrase": {
-         *             "id": "cafe4",
-         *             "ja": "店内で飲んでいきます",
-         *             "kana": "マシゴ カルケヨ",
-         *             "ko": "마시고 갈게요",
-         *             "label": "店内で",
-         *             "reply": "네, 머그컵에 드릴게요",
-         *             "reply_ja": "はい、マグカップでお出しします",
-         *             "reply_kana": "ネ、モグコベ ドゥリルケヨ",
-         *             "set_code": "cafe",
-         *             "when": "店内か持ち帰りか聞かれたとき"
-         *           },
-         *           "reason_code": "short_easy"
-         *         }
-         *       ],
-         *       "level": 1,
-         *       "source": "llm"
-         *     }
-         */
-        RecommendationResponse: {
-            /** Level */
-            level: number;
-            /** Items */
-            items: components["schemas"]["RecommendedItem"][];
-            /**
-             * Source
-             * @enum {string}
-             */
-            source: "llm" | "rule";
-        };
-        /** RecommendedItem */
-        RecommendedItem: {
-            phrase: components["schemas"]["PhraseItem"];
-            /**
-             * Reason Code
-             * @enum {string}
-             */
-            reason_code: "short_easy" | "place_match" | "reply_simple" | "next_step";
         };
         /**
          * SetProgress
@@ -1045,48 +962,6 @@ export interface operations {
             };
             /** @description Service Unavailable */
             503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    recommend_api_recommendations_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RecommendationRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RecommendationResponse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
                 headers: {
                     [name: string]: unknown;
                 };

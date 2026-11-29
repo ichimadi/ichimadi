@@ -219,51 +219,6 @@ FE는 서버 구현을 `NameGenerator`로 감싸 `main.tsx`에서 바꿔 끼운�
 
 FE 설정 화면은 입력이 멈추고 500ms 뒤에 이름 짓기를 부른다(디바운스). 그래서 입력 중간값(`田中`, `田中 陽`)으로도 요청이 갈 수 있다. 서버는 인증·캐시·30자 제한으로 감당한다.
 
-## 8-1. `POST /api/recommendations`: 레벨 진단과 맞춤 한마디 (P4, LLM 선택형)
-
-발표용 확장 P4. 진단 3문항의 답을 받아 레벨(1~3)을 정하고, 활성 한마디 중 3개를 골라 준다. 결정은 [ADR-006](../adr/ADR-006-p4-recommend-llm-select-with-rule-fallback.md).
-**LLM은 검수된 한마디 후보 중에서 id와 이유 코드만 고른다.** 문장이나 이유 문구를 만들지 않는다.
-
-요청 (Bearer 인증)
-```json
-{ "hangul": 0, "korean": 1, "places": ["cafe", "transit"] }
-```
-
-| 필드 | 진단 문항 (화면 문구) | 값 |
-|---|---|---|
-| `hangul` | ハングルは読めますか？ | 0 読めない · 1 少し · 2 読める |
-| `korean` | 韓国語はどのくらい知っていますか？ | 0 ほとんど知らない · 1 K-POP・ドラマで少し · 2 簡単な会話ならできる |
-| `places` | 今日行きたいところは？(복수 선택) | 활성 카테고리 `code` 배열 (`cafe`, `convenience`, `transit`, `hackathon`). 비어 있어도 된다. 중복은 하나로 |
-
-응답 200 (**항상 200**. LLM을 못 쓰면 규칙으로 고르고 `source: "rule"`)
-```json
-{
-  "level": 1,
-  "items": [
-    { "phrase": { "id": "cafe3", "set_code": "cafe", "label": "…", "ko": "얼음 조금만 주세요", "kana": "…", "ja": "…", "when": "…", "reply": "…", "reply_kana": "…", "reply_ja": "…" }, "reason_code": "reply_simple" }
-  ],
-  "source": "llm"
-}
-```
-
-- `level`: `hangul + korean` 합이 0~1이면 1, 2면 2, 3~4면 3. 서버 규칙이고 LLM은 쓰지 않는다.
-- `items`: 항상 3개, 서로 다르다. `phrase`는 §7의 `PhraseItem`과 같은 모양이라 FE가 카드를 바로 열 수 있다. `hackathon` 밖(`cafe` 등)의 한마디도 나온다.
-- `reason_code`: `short_easy`(短くて言いやすい) · `place_match`(今日行くところで使える) · `reply_simple`(相手の返事がかんたん) · `next_step`(少し長い文にチャレンジ). **문구는 FE가 코드별 고정 일본어로 보여 준다.**
-- `source`: `llm`(Gemini가 후보 중에서 고르고 서버 검증 통과) · `rule`(키 없음·시간 초과·이상한 출력·검증 실패).
-- 서버 검증: 정확히 3개, 모두 후보(활성 한마디) 안의 id, 중복 없음, 이유 코드는 위 4개. 하나라도 어기면 그 응답을 버리고 규칙으로 고른다.
-- 규칙: 선택한 장소들에서 번갈아 고르고 모자라면 나머지에서 채운다. 레벨1은 부탁(…주세요)·질문(…?)형을 먼저, 그 안에서 짧고 상대 대답도 짧은 순. 레벨2는 중간 길이. 레벨3은 길거나 질문형 먼저.
-- 캐시: LLM 결과를 `(level, places)` 조합별로 **프로세스 메모리**에 둔다(조합은 3 × 2^4 = 48개 이하). 같은 조합은 같은 결과가 나오고 두 번째부터 LLM을 부르지 않는다. 규칙 결과는 캐시하지 않는다(다음 요청에서 LLM을 다시 시도). 서버를 다시 띄우면 비워진다.
-- LLM에 보내는 것: 레벨, 장소, 후보마다 `id`·`set`·`ko`·`ja`·한글 글자 수(`chars`)·상대 대답 글자 수(`reply_chars`). 대답 원문·가나·사용 장면·사용자 정보는 보내지 않는다.
-- 모델은 `RECOMMEND_GEMINI_MODEL`(기본 `gemini-3.5-flash-lite`), thinking은 `RECOMMEND_THINKING_LEVEL`(기본 `minimal`), 서버 시간 제한은 `RECOMMEND_TIMEOUT_SECONDS`(기본 10초, API 최소값). 키는 `GEMINI_API_KEY`를 같이 쓴다. FE는 **5초**까지 기다리고, 넘으면 서버를 다시 부르지 않고 같은 규칙을 기기에서 돌린다.
-
-| status | code | message_ja | FE 동작 |
-|---|---|---|---|
-| 401 | `unauthorized` | ログインが必要です。 | 로그인 화면 |
-| 422 | `validation_error` | 入力内容を確認してください。 | 답이 0~2 밖이거나 칸이 빠짐 (FE 버그) |
-| 422 | `invalid_places` | 行きたいところを選び直してください | 없는 카테고리 code |
-
-도장은 기존 `POST /api/me/stamps`가 활성 한마디 전부를 받는다. 추천된 `cafe` 한마디로 도장을 받으면 `progress`의 `cafe` 칸만 늘고 `hackathon` 진행도는 그대로다.
-
 ## 9. 공통 401
 
 ```json
