@@ -87,6 +87,57 @@
         }
       }
     },
+    "/api/auth/guest": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "게스트 계정 만들기 (QR 공용 주소, 기본 꺼짐)",
+        "operationId": "guest_api_auth_guest_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/me": {
       "get": {
         "tags": [
@@ -500,6 +551,80 @@
           }
         ]
       }
+    },
+    "/api/stats": {
+      "get": {
+        "tags": [
+          "stats"
+        ],
+        "summary": "「n명이 통했어요」 통계 (한마디별·행사 전체)",
+        "operationId": "get_stats_api_stats_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "set_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Set Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -577,6 +702,39 @@
           {
             "code": "validation_error",
             "message_ja": "入力内容を確認してください。"
+          }
+        ]
+      },
+      "EventStats": {
+        "properties": {
+          "participants": {
+            "type": "integer",
+            "title": "Participants",
+            "description": "집계 대상 계정 수 (role이 judge·spare)"
+          },
+          "stamped_users": {
+            "type": "integer",
+            "title": "Stamped Users",
+            "description": "도장을 하나라도 받은 계정 수"
+          },
+          "stamps": {
+            "type": "integer",
+            "title": "Stamps",
+            "description": "받은 도장 수의 합"
+          }
+        },
+        "type": "object",
+        "required": [
+          "participants",
+          "stamped_users",
+          "stamps"
+        ],
+        "title": "EventStats",
+        "examples": [
+          {
+            "participants": 12,
+            "stamped_users": 9,
+            "stamps": 31
           }
         ]
       },
@@ -885,6 +1043,37 @@
           }
         ]
       },
+      "PhraseStat": {
+        "properties": {
+          "phrase_id": {
+            "type": "string",
+            "title": "Phrase Id"
+          },
+          "set_code": {
+            "type": "string",
+            "title": "Set Code"
+          },
+          "understood_count": {
+            "type": "integer",
+            "title": "Understood Count",
+            "description": "이 한마디가 통했다(도장을 받았다)는 계정 수. 「n명이 통했어요」의 n"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phrase_id",
+          "set_code",
+          "understood_count"
+        ],
+        "title": "PhraseStat",
+        "examples": [
+          {
+            "phrase_id": "q1",
+            "set_code": "hackathon",
+            "understood_count": 7
+          }
+        ]
+      },
       "PhrasesResponse": {
         "properties": {
           "phrases": {
@@ -1062,6 +1251,47 @@
               }
             ],
             "stamps": []
+          }
+        ]
+      },
+      "StatsResponse": {
+        "properties": {
+          "event": {
+            "$ref": "#/components/schemas/EventStats"
+          },
+          "phrases": {
+            "items": {
+              "$ref": "#/components/schemas/PhraseStat"
+            },
+            "type": "array",
+            "title": "Phrases"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event",
+          "phrases"
+        ],
+        "title": "StatsResponse",
+        "examples": [
+          {
+            "event": {
+              "participants": 12,
+              "stamped_users": 9,
+              "stamps": 31
+            },
+            "phrases": [
+              {
+                "phrase_id": "q1",
+                "set_code": "hackathon",
+                "understood_count": 7
+              },
+              {
+                "phrase_id": "q2",
+                "set_code": "hackathon",
+                "understood_count": 0
+              }
+            ]
           }
         ]
       },

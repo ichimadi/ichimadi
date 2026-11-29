@@ -10,7 +10,7 @@
 1. [한눈에 보기](#1-한눈에-보기)
 2. [파일 위치](#2-파일-위치)
 3. [CI: PR마다 검사하는 것](#3-ci-pr마다-검사하는-것)
-4. [CD: dev에 머지되면 일어나는 일](#4-cd-dev에-머지되면-일어나는-일)
+4. [CD: main에 머지되면 일어나는 일](#4-cd-main에-머지되면-일어나는-일)
 5. [GitHub secrets](#5-github-secrets)
 6. [서버 .env](#6-서버-env)
 7. [체험용 계정 발급](#7-체험용-계정-발급)
@@ -25,13 +25,26 @@
 
 ```mermaid
 flowchart LR
-  pr["PR → dev 머지"] --> ci["CI<br/>테스트·빌드"]
+  pr["PR → main 머지"] --> ci["CI<br/>테스트·빌드"]
   pr --> cd["CD"]
   cd -- "이미지 2개 push" --> ghcr["GHCR"]
   cd -- "SSH" --> vm["GCP VM<br/>compose.prod.yml"]
   vm -- "pull" --> ghcr
   phone["휴대폰"] -- "https://34-47-91-94.sslip.io" --> vm
 ```
+
+### 브랜치
+
+| 브랜치 | 용도 | 배포 |
+| --- | --- | --- |
+| `main` | 서비스. 사용자가 실제로 쓰는 코드 | 머지되면 자동 배포 |
+| `dev` | 확장 기능(P2~P4) 개발 | 배포 안 함 (CI만) |
+
+- 서비스 수정은 `main` 에서 브랜치를 만들고 `main` 으로 PR을 보냅니다.
+- 확장 기능은 `dev` 에서 브랜치를 만들고 `dev` 로 PR을 보냅니다.
+- 확장 기능을 서비스에 넣을 때는 `dev` → `main` PR을 엽니다.
+- `main` 에 서비스 수정이 들어가면 `main` → `dev` PR로 `dev` 에도 반영합니다.
+- 두 브랜치 모두 직접 push는 막혀 있고, PR과 `ci-result` 통과가 필요합니다.
 
 서버는 **GCP VM**(구글 클라우드에서 빌려 쓰는 가상 컴퓨터) 1대입니다. 서울 리전의 e2-small(RAM 2GB)이고, 이 안에서 컨테이너 3개가 돌아갑니다.
 
@@ -85,9 +98,9 @@ API 이미지는 `backend/Dockerfile` 을 그대로 씁니다.
 
 ---
 
-## 4. CD: dev에 머지되면 일어나는 일
+## 4. CD: main에 머지되면 일어나는 일
 
-**CD**(Continuous Delivery/Deployment: 검사를 통과한 코드를 자동으로 배포하는 것)는 `dev` 에 `backend/`, `frontend/`, `content/`, 배포 설정 중 하나라도 바뀐 커밋이 들어오면 실행됩니다. Actions 탭 → **CD** → **Run workflow** 로 수동 실행도 할 수 있습니다.
+**CD**(Continuous Delivery/Deployment: 검사를 통과한 코드를 자동으로 배포하는 것)는 `main` 에 `backend/`, `frontend/`, `content/`, 배포 설정 중 하나라도 바뀐 커밋이 들어오면 실행됩니다. Actions 탭 → **CD** → **Run workflow** 로 수동 실행도 할 수 있습니다.
 
 ```
 prepare ─┐
@@ -219,7 +232,7 @@ docker compose -f compose.prod.yml start api
 
 **롤백**(rollback: 문제가 생겼을 때 이전 버전으로 되돌리는 것)은 두 가지 방법이 있습니다.
 
-- **방법 1 (권장)**: GitHub에서 문제가 된 PR을 **Revert** 하고 `dev` 에 머지합니다. CD가 자동으로 다시 배포합니다.
+- **방법 1 (권장)**: GitHub에서 문제가 된 PR을 **Revert** 하고 `main` 에 머지합니다. CD가 자동으로 다시 배포합니다.
 - **방법 2 (급할 때 서버에서)**: 이전 커밋의 태그로 실행합니다. web과 api가 함께 되돌아갑니다. GHCR 이미지가 비공개라면 먼저 PAT로 `docker login ghcr.io` 를 해야 합니다.
 
   ```bash

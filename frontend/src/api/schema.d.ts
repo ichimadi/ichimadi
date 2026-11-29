@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/guest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 게스트 계정 만들기 (QR 공용 주소, 기본 꺼짐) */
+        post: operations["guest_api_auth_guest_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me": {
         parameters: {
             query?: never;
@@ -158,6 +175,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 「n명이 통했어요」 통계 (한마디별·행사 전체) */
+        get: operations["get_stats_api_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -202,6 +236,31 @@ export interface components {
             code: string;
             /** Message Ja */
             message_ja: string;
+        };
+        /**
+         * EventStats
+         * @example {
+         *       "participants": 12,
+         *       "stamped_users": 9,
+         *       "stamps": 31
+         *     }
+         */
+        EventStats: {
+            /**
+             * Participants
+             * @description 집계 대상 계정 수 (role이 judge·spare)
+             */
+            participants: number;
+            /**
+             * Stamped Users
+             * @description 도장을 하나라도 받은 계정 수
+             */
+            stamped_users: number;
+            /**
+             * Stamps
+             * @description 받은 도장 수의 합
+             */
+            stamps: number;
         };
         /**
          * HealthResponse
@@ -365,6 +424,25 @@ export interface components {
             phrase_sets: components["schemas"]["PhraseSetItem"][];
         };
         /**
+         * PhraseStat
+         * @example {
+         *       "phrase_id": "q1",
+         *       "set_code": "hackathon",
+         *       "understood_count": 7
+         *     }
+         */
+        PhraseStat: {
+            /** Phrase Id */
+            phrase_id: string;
+            /** Set Code */
+            set_code: string;
+            /**
+             * Understood Count
+             * @description 이 한마디가 통했다(도장을 받았다)는 계정 수. 「n명이 통했어요」의 n
+             */
+            understood_count: number;
+        };
+        /**
          * PhrasesResponse
          * @example {
          *       "phrases": [
@@ -461,6 +539,33 @@ export interface components {
             stamps: components["schemas"]["StampItem"][];
             /** Progress */
             progress: components["schemas"]["SetProgress"][];
+        };
+        /**
+         * StatsResponse
+         * @example {
+         *       "event": {
+         *         "participants": 12,
+         *         "stamped_users": 9,
+         *         "stamps": 31
+         *       },
+         *       "phrases": [
+         *         {
+         *           "phrase_id": "q1",
+         *           "set_code": "hackathon",
+         *           "understood_count": 7
+         *         },
+         *         {
+         *           "phrase_id": "q2",
+         *           "set_code": "hackathon",
+         *           "understood_count": 0
+         *         }
+         *       ]
+         *     }
+         */
+        StatsResponse: {
+            event: components["schemas"]["EventStats"];
+            /** Phrases */
+            phrases: components["schemas"]["PhraseStat"][];
         };
         /**
          * SummaryResponse
@@ -635,6 +740,53 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    guest_api_auth_guest_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -962,6 +1114,55 @@ export interface operations {
             };
             /** @description Service Unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_stats_api_stats_get: {
+        parameters: {
+            query?: {
+                set_code?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatsResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

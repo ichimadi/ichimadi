@@ -82,7 +82,14 @@ const PHRASE = {
   reply: '일본인을 위한 ○○ 앱이에요',
   replyKana: 'イルボニヌル ウィハン ○○ エビエヨ',
   replyJa: '日本人のための○○アプリです',
+  set: 'hackathon',
 }
+
+test('한마디: set_code가 null이면 카테고리 전부를 받고, 각 한마디에 set을 남긴다 (P3 서울편)', async () => {
+  const { client, calls } = clientWith(() => [200, { phrases: [ITEM, { ...ITEM, id: 'cafe1', set_code: 'cafe' }] }])
+  assert.deepEqual(await createApiPhraseSource(client, memoryStorage(), null)(), [PHRASE, { ...PHRASE, id: 'cafe1', set: 'cafe' }])
+  assert.equal(calls[0].url, '/api/phrases')
+})
 
 test('한마디: set_code=hackathon으로 받아 Phrase 모양(replyKana, replyJa)으로 바꾼다', async () => {
   const { client, calls } = clientWith(() => [200, { phrases: [ITEM, { ...ITEM, id: 'q2' }] }])

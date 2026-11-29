@@ -4,17 +4,19 @@ import { createRoot } from 'react-dom/client'
 import { createApiClient } from './api/client.ts'
 import { createApiNameGenerator } from './api/names.ts'
 import { createApiPhraseSource } from './api/phrases.ts'
+import { createApiHeardSource } from './api/stats.ts'
 import { createStampOutbox, type StampOutbox } from './api/stampOutbox.ts'
 import { createApiStore } from './api/store.ts'
 import { parseLoginHash, type LoginHash } from './core/loginHash.ts'
 import { temporaryNameGenerator } from './core/nameGenerator.ts'
 import { openStorage, type KeyValueStorage } from './core/store.ts'
 import { createTheme } from './core/theme.ts'
-import type { NameGenerator, PhraseSource, Store } from './core/types.ts'
+import type { HeardSource, NameGenerator, PhraseSource, Store } from './core/types.ts'
 import { App, type Session } from './ui/App.tsx'
 import './index.css'
 
-export type Mode = { store: Store; outbox: StampOutbox; session: Session; generateNames: NameGenerator; loadPhrases: PhraseSource }
+/** loadHeard: 「n人に通じました」 통계. 오프라인 시연 모드에는 없다 */
+export type Mode = { store: Store; outbox: StampOutbox; session: Session; generateNames: NameGenerator; loadPhrases: PhraseSource; loadHeard?: HeardSource }
 
 /** 기본: 같은 출처의 /api. 로그인 토큰과 받은 한마디는 기기에 남긴다 */
 function apiMode(storage: KeyValueStorage): Mode {
@@ -32,7 +34,9 @@ function apiMode(storage: KeyValueStorage): Mode {
       onExpired: (listener) => client.onUnauthorized(listener),
     },
     generateNames: createApiNameGenerator(client, temporaryNameGenerator),
-    loadPhrases: createApiPhraseSource(client, storage),
+    // P3 서울편: 활성 카테고리 전부를 받아 화면이 상황(set)별로 나눈다
+    loadPhrases: createApiPhraseSource(client, storage, null),
+    loadHeard: createApiHeardSource(client),
   }
 }
 

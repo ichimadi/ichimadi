@@ -45,7 +45,7 @@ KOREC 해커톤 출품작. **코드 프리즈: 2026-11-29(일) 17:00.** 그 뒤�
 - 계약의 원본은 `docs/api/openapi.json`이다. BE 엔드포인트를 바꾸면 이 파일을 다시 생성해서 같은 커밋에 넣는다.
 - FE는 API 타입을 손으로 쓰지 않는다. `openapi.json`에서 생성한다.
 - 모든 API는 `/api` 아래에 있다. 에러 응답은 항상 `{"code": "...", "message_ja": "..."}` 형식이다.
-- 인증: `Authorization: Bearer <JWT>`. 회원가입 API는 없다. 계정은 스크립트로 미리 발급한다.
+- 인증: `Authorization: Bearer <JWT>`. 회원가입 API는 없다. 계정은 스크립트로 미리 발급한다. 예외는 게스트 자동 발급(`POST /api/auth/guest`) 하나뿐이고 기본은 꺼져 있다(ADR-007).
 
 ## 자주 쓰는 명령 (레포 루트에서)
 
@@ -57,7 +57,9 @@ docker compose logs -f api           # API 로그
 
 ## Git
 
-- 브랜치: `feat/be-<기능>`, `feat/fe-<기능>`, `fix/<내용>`, `infra/<내용>`. `main`에 직접 push하지 않는다.
+- `main`은 서비스 브랜치다. 머지되면 바로 서버에 배포된다. 서비스 수정은 `main`에서 브랜치를 만들고 `main`으로 PR을 보낸다.
+- `dev`는 확장 기능(P2~P4) 브랜치다. 배포되지 않는다. 확장 기능은 `dev`에서 브랜치를 만들고 `dev`로 PR을 보낸다. 서비스에 넣을 때는 `dev` → `main` PR을 연다.
+- 브랜치 이름: `feat/be-<기능>`, `feat/fe-<기능>`, `fix/<내용>`, `infra/<내용>`. `main`과 `dev`에 직접 push하지 않는다.
 - PR은 작게 만든다. PR 설명에 어떤 기능(M1~M7, P2…)인지 적는다.
 - `.env`, 계정 CSV(`*.accounts.csv`), 비밀번호, 토큰은 커밋하지 않는다.
 - 설계를 바꾸는 결정을 했다면 `docs/adr/`에 ADR을 추가하거나 고친다(검토한 대안, 선택 이유, 트레이드오프).

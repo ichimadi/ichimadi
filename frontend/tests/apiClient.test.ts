@@ -116,6 +116,68 @@ test('login: 401이 아닌 실패(통신 등)는 null이 아니라 던진다', a
   assert.equal((await rejection(store.login('j01', '4821'))).code, 'network_error')
 })
 
+// ---------- 게스트 계정 (ADR-007) ----------
+
+const GUEST_OK = { access_token: 'tok-g', token_type: 'bearer', account_id: 'guest-0a1b2c3d4e5f', expires_in: 259200 }
+
+test('loginAsGuest: 토큰 없이 /auth/guest를 부르고, 받은 토큰과 계정을 저장소에 남긴다', async () => {
+  const storage = memoryStorage()
+  const f = fakeFetch(() => ok(GUEST_OK))
+  const store = createApiStore(createApiClient({ fetch: f.fetch, storage }))
+  assert.deepEqual(await store.loginAsGuest?.(), { accountId: 'guest-0a1b2c3d4e5f' })
+  assert.deepEqual([f.calls[0].method, f.calls[0].url, f.calls[0].body], ['POST', '/api/auth/guest', undefined])
+  assert.equal(f.calls[0].headers.Authorization, undefined)
+  // 새로고침해도 같은 계정이다
+  assert.equal(createApiClient({ fetch: f.fetch, storage }).accountId(), 'guest-0a1b2c3d4e5f')
+})
+
+test('loginAsGuest: 서버가 막아 두었거나 이 API가 아직 없으면(403, 404, 405) null (로그인 화면으로). 이전 로그인은 지운다', async () => {
+  for (const [status, code] of [
+    [403, 'guest_disabled'],
+    [404, 'not_found'],
+    [405, 'method_not_allowed'],
+  ] as const) {
+    const storage = memoryStorage()
+    storage.setItem('ichimadi:auth', JSON.stringify({ token: 'tok-a', accountId: 'a01' }))
+    const client = createApiClient({ fetch: fakeFetch(() => [status, { code, message_ja: 'x' }]).fetch, storage })
+    assert.equal(await createApiStore(client).loginAsGuest?.(), null)
+    assert.equal(client.accountId(), null)
+  }
+})
+
+test('loginAsGuest: 그 밖의 실패(통신, 서버 장애, 상한, 이상한 응답)는 null이 아니라 던져서 화면이 안내하게 한다', async () => {
+  const replies: [() => [number, unknown] | 'offline', string][] = [
+    [() => 'offline', 'network_error'],
+    [() => [502, '<html>Bad Gateway</html>'], 'http_error'],
+    [() => [503, { code: 'guest_limit_reached', message_ja: 'x' }], 'guest_limit_reached'],
+    [() => [503, { code: 'guest_unavailable', message_ja: 'x' }], 'guest_unavailable'],
+    [() => ok({ unexpected: true }), 'bad_response'],
+  ]
+  for (const [reply, code] of replies) {
+    const store = createApiStore(createApiClient({ fetch: fakeFetch(reply).fetch, storage: memoryStorage() }))
+    assert.equal((await rejection(store.loginAsGuest!())).code, code)
+  }
+})
+
+test('loginAsGuest: 기다리는 동안 다른 로그인(QR 카드)이 시작되면 늦게 온 게스트 응답은 버린다', async () => {
+  let release: () => void = () => {}
+  const late = new Promise<void>((r) => (release = r))
+  const fetch = (async (input: string | URL | Request) => {
+    if (String(input) === '/api/auth/guest') {
+      await late
+      return new Response(JSON.stringify(GUEST_OK), { status: 200 })
+    }
+    return new Response(JSON.stringify(LOGIN_OK), { status: 200 })
+  }) as typeof globalThis.fetch
+  const client = createApiClient({ fetch, storage: memoryStorage() })
+  const store = createApiStore(client)
+  const guest = store.loginAsGuest!()
+  assert.deepEqual(await store.login('j01', '4821'), { accountId: 'j01' })
+  release()
+  assert.equal(await guest, null)
+  assert.equal(client.accountId(), 'j01')
+})
+
 test('getProfile: animal·korean_name을 그대로 옮긴다 (null 미정, "" 이름 패스, 이름)', async () => {
   for (const [animal, korean_name] of [
     [null, null],

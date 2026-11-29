@@ -22,6 +22,8 @@
 | phrases | `GET /api/phrase-sets` | – | ADR-003 |
 | phrases | `GET /api/phrases` | – | ADR-003 |
 | names | `POST /api/names/suggest` | ✓ | ADR-004 |
+| auth | `POST /api/auth/guest` (기본 꺼짐) | – | ADR-007 |
+| stats | `GET /api/stats` | ✓ | P2 |
 
 ---
 
@@ -239,4 +241,55 @@ FE 설정 화면은 입력이 멈추고 500ms 뒤에 이름 짓기를 부른다(
 | `korean_name` 한글 1~10자 | `""`(이름 패스)도 허용 | FE PR #2 |
 | 한마디 필드 | `label` 포함 | FE PR #2 |
 | 마이페이지 API 없음 | `GET /api/me/summary` 추가 (읽기 전용, 한 번에 한 화면) | 태원 2026-11-28 |
-| `GET /api/stats` (P2) | 이번 범위 밖 | 승환 담당 |
+| `GET /api/stats` (P2) | §12로 구현 | 승환 담당 |
+| (없음) | `POST /api/auth/guest` 추가 (기본 꺼짐) | ADR-007 |
+
+## 11. `POST /api/auth/guest`: 게스트 계정 (QR 공용 주소, 기본 꺼짐)
+
+QR에 아이디·비밀번호가 없는 공용 주소로 들어온 사람마다 계정을 하나 만들어 로그인시킨다. 결정과 트레이드오프는 [ADR-007](../adr/ADR-007-guest-accounts.md).
+
+인증 없음, 요청 본문 없음.
+
+응답 200: 로그인(§1)과 같은 모양
+```json
+{ "access_token": "eyJ...", "token_type": "bearer", "account_id": "guest-0a1b2c3d4e5f", "expires_in": 259200 }
+```
+
+| status | code | message_ja | FE 동작 |
+|---|---|---|---|
+| 403 | `guest_disabled` | ゲストでは始められません | 조용히 로그인 화면 (404·405도 같다: 이 API가 아직 없는 서버) |
+| 503 | `guest_limit_reached` | ゲストの人数が上限に達しました | 문구를 보이고 로그인 화면 |
+| 503 | `guest_unavailable` | ゲストを作れませんでした。もう一度お試しください | 문구를 보이고 로그인 화면 |
+
+- 서버 설정: `GUEST_ACCOUNTS_ENABLED`(기본 `false`), `GUEST_MAX_ACCOUNTS`(기본 500, `guest-`로 시작하는 계정 수, `0`이면 새 게스트를 받지 않음). 상한 확인과 생성은 advisory lock으로 한 명씩 차례로 한다.
+- 게스트 계정은 `POST /api/names/suggest`에서 캐시에 없는 이름을 **20번까지만** 생성한다. 넘으면 503 `name_suggest_unavailable`이고 FE는 임시 규칙으로 대신한다(캐시에 있는 이름은 세지 않는다).
+- 계정은 `role = spare`, `login_id = guest-` + 무작위 12자리 16진수다. 비밀번호가 없어서(`password_hash = '!'`) `POST /api/auth/login`으로는 들어갈 수 없고, 토큰이 전부다(72시간).
+- 통계(§12)는 `spare`를 세므로 게스트도 센다.
+- FE는 해시(`#login=`)도 저장된 로그인도 없이 열렸을 때만 부른다. QR 카드나 저장된 로그인이 먼저다.
+
+## 12. `GET /api/stats`: 「n명이 통했어요」 통계 (P2)
+
+인증 필요. 쿼리 `set_code`(선택)를 주면 그 카테고리의 한마디·도장만 센다. 없으면 활성 카테고리 전부.
+
+응답 200
+```json
+{
+  "event": { "participants": 12, "stamped_users": 9, "stamps": 31 },
+  "phrases": [
+    { "phrase_id": "q1", "set_code": "hackathon", "understood_count": 7 },
+    { "phrase_id": "q2", "set_code": "hackathon", "understood_count": 0 }
+  ]
+}
+```
+
+| status | code | message_ja |
+|---|---|---|
+| 401 | `unauthorized` | ログインが必要です。 |
+| 404 | `unknown_phrase_set` | このカテゴリは見つかりませんでした |
+
+- 센 대상은 `role`이 `judge`·`spare`인 계정뿐이다. `team`·`demo`는 섞이지 않는다.
+- `phrases`: 활성 한마디를 카테고리 순서, 카테고리 안 순서로 **전부**. 아무도 받지 못한 한마디는 `understood_count: 0`이다.
+- `understood_count`: 그 한마디의 도장을 받은 계정 수 (도장은 계정당 한마디에 하나). 「n명이 통했어요」의 n.
+- 활성이 아닌 한마디·카테고리의 도장은 `understood_count`뿐 아니라 `stamped_users`·`stamps`에서도 뺀다.
+- `event.participants`: 집계 대상 계정 수. 도장이 없어도 세고 `set_code`와 상관없다. `stamped_users`: 도장을 하나라도 받은 계정 수, `stamps`: 도장 수의 합. 이 둘은 `set_code`를 주면 그 카테고리 안에서 센다.
+- 발표용 더미 데이터는 `backend/scripts/seed_demo_stats.py`(`--count`, `--remove`). 더미는 `spare`라 실제 통계에 섞이므로 끝나면 `--remove`로 지운다.

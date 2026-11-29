@@ -387,11 +387,6 @@ ol {
   font-size: 0.95rem;
 }
 
-.link.logout {
-  margin-top: auto;
-  align-self: center;
-}
-
 .link.back {
   align-self: flex-start;
   text-decoration: none;
@@ -739,7 +734,7 @@ ol {
   margin-top: auto;
   display: flex;
   justify-content: center;
-  gap: 48px;
+  gap: 28px;
   padding: 6px 0 max(10px, env(safe-area-inset-bottom));
   background: var(--under);
   border-top: 1px solid var(--line);
@@ -763,6 +758,109 @@ ol {
   color: var(--accent);
   display: inline-flex;
   align-items: center;
+}
+
+/* landing: 브랜드 → 큰 낙관 하나(뒤에서 빛) → 「はじめる」 */
+.landing {
+  gap: 18px;
+}
+
+.landing .brand {
+  font-size: 2.6rem;
+  margin-top: 8vh;
+}
+
+.landing-seal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: auto 0;
+}
+
+.landing-seal .stamped-glow {
+  top: 50%;
+}
+
+.landing-seal .seal-big.seal-framed {
+  position: relative;
+  width: 200px;
+  box-shadow: inset 0 0 0 3px var(--red), inset 0 0 0 5px var(--seal-cream), inset 0 0 0 8px var(--red), var(--seal-glow);
+}
+
+/* coach: 사용법 안내. 화면을 덮고 실제 버튼만 밝게, 옆에 짧은 설명 */
+.coach {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.coach-dim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: rgba(8, 8, 14, 0.82);
+}
+
+.coach-note {
+  position: absolute;
+  left: max(16px, env(safe-area-inset-left));
+  right: max(16px, env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.9);
+}
+
+.coach-note.is-end {
+  align-items: flex-end;
+  padding-right: 18px;
+}
+
+.coach-note b {
+  color: #ffc45c;
+}
+
+.coach-arrow {
+  font-size: 1.3rem;
+  line-height: 1;
+  color: #ffc45c;
+}
+
+.coach-note:not(.is-below) .coach-arrow {
+  order: 1;
+}
+
+.coach-close {
+  position: absolute;
+  left: max(16px, env(safe-area-inset-left));
+  top: 76px;
+  min-height: 44px;
+  padding: 8px 22px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-weight: 700;
+}
+
+.coach-close.is-right {
+  top: 18px;
+  left: auto;
+  right: max(16px, env(safe-area-inset-right));
+}
+
+.coach-close.is-bottom {
+  top: auto;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
 }
 
 /* pouch svg */
@@ -1321,8 +1419,8 @@ ol {
   transform: rotate(-6deg);
 }
 
-.book-hint {
-  text-align: center;
+.leaf-try {
+  margin-top: 6px;
 }
 
 /* 한 장: 창호지 바탕에 옛 책 테두리(두 줄) */
@@ -1535,6 +1633,171 @@ ol {
   padding: 2px 12px;
   font-size: 0.8rem;
   font-weight: 700;
+}
+
+/* P3 서울편: 상황 낙관 (붉은 네모 틀 안의 상황 모양, 통한 만큼 아래부터 주색이 찬다). 글자 없음 */
+.sseal {
+  display: block;
+  width: 56px;
+  height: auto;
+  transform: rotate(-4deg);
+}
+.sseal-ground {
+  fill: var(--seal-cream);
+  stroke: var(--red);
+  stroke-opacity: 0.55;
+  stroke-width: 3;
+}
+.sseal-faint {
+  fill: var(--red);
+  opacity: 0.2;
+}
+.sseal-faint-line {
+  fill: none;
+  stroke: var(--red);
+  stroke-opacity: 0.25;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+.sseal-ink {
+  fill: var(--red);
+}
+.sseal-frame {
+  fill: none;
+  stroke: var(--seal-cream);
+  stroke-width: 2;
+}
+.sseal-cream {
+  fill: var(--seal-cream);
+}
+.sseal-line {
+  fill: none;
+  stroke: var(--seal-cream);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+/* 상황 고르기 창: 복주머니 자리에 상황 낙관 */
+.win.place .sseal {
+  width: 58px;
+}
+
+/* 通じた: 작은 상황 낙관 + 「○○の印に朱がたまりました n / m」 */
+.set-note {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.set-note .sseal {
+  width: 36px;
+}
+
+/* 카드: 「n人に通じました」 (P2 통계) */
+.heard {
+  align-self: flex-start;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* 상황 도장첩 표지: 라벨 옆 큰 상황 낙관 */
+.tome-seal {
+  position: absolute;
+  left: 14%;
+  top: 36%;
+  width: 40%;
+}
+.tome-seal .sseal {
+  width: 100%;
+}
+
+/* 도장첩 책장: 나무 책장 한 칸에 상황마다 한 권이 한 줄로 선다 */
+.shelf-title {
+  font-size: 1.6rem;
+  letter-spacing: 0.1em;
+}
+.shelf {
+  padding: 0 10px;
+  border-radius: 6px 6px 4px 4px;
+  background: var(--wood);
+  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.25);
+}
+.shelf-top {
+  height: 14px;
+  margin: 0 -10px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(0, 0, 0, 0.12) 100%), var(--wood);
+}
+.shelf-row {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 5px;
+  padding: 14px 6px 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.3) 100%), var(--wood);
+  box-shadow: inset 0 10px 14px rgba(0, 0, 0, 0.35);
+}
+.shelf-board {
+  height: 14px;
+  margin: 0 -10px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(0, 0, 0, 0.15) 100%), var(--wood);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.3);
+}
+.spine {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 288px;
+  border: 0;
+  border-radius: 3px 3px 2px 2px;
+  padding: 14px 0 12px;
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 5px),
+    linear-gradient(90deg, #161f3b 0%, #26345f 30%, #1c2748 75%, #141c36 100%);
+  box-shadow: 3px 0 6px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+/* 실 제본 띠 (위아래) */
+.spine::before,
+.spine::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #efe8da;
+  opacity: 0.85;
+}
+.spine::before {
+  top: 6px;
+}
+.spine::after {
+  bottom: 6px;
+}
+.spine-label {
+  width: 32px;
+  flex: 1;
+  background: #f4efe4;
+  box-shadow: inset 0 0 0 2px #f4efe4, inset 0 0 0 3px #9a8a6c;
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
+  color: #2b2b2b;
+}
+.spine-title {
+  writing-mode: vertical-rl;
+  font-family: var(--f-mincho);
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.spine .sseal {
+  width: 28px;
+  transform: rotate(-6deg);
 }
 
 @media (prefers-reduced-motion: reduce) {

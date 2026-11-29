@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "node --test \"tests/**/*.test.ts\"",
     "qr": "node scripts/make-qr-cards.mjs",
+    "qr:guest": "node scripts/make-guest-qr.mjs",
     "api:types": "openapi-typescript ../docs/api/openapi.json -o src/api/schema.d.ts"
   },
   "dependencies": {

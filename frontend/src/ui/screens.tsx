@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import type { Animal, NameCandidate, NameGenerator, Phrase, Profile, Stamp } from '../core/types.ts'
 import { errorMessage } from '../api/client.ts'
 import { hangulToKatakana } from '../core/hangulKana.ts'
@@ -14,6 +14,22 @@ import { ANIMALS, Seal } from './stamps.tsx'
 type Result = Promise<string | null>
 
 const stampOf = (stamps: Stamp[], phraseId: string) => stamps.find((s) => s.phraseId === phraseId)
+
+/** 첫 화면. 브랜드와 큰 낙관 하나, 「はじめる」만 (QR 로그인은 뒤에서 이미 진행 중) */
+export function Landing({ onStart }: { onStart: () => void }) {
+  return (
+    <main className="page landing">
+      <h1 className="brand">{JA.appName}</h1>
+      <div className="landing-seal" aria-hidden="true">
+        <span className="stamped-glow" />
+        <Seal animal="tiger" name={null} size="big" framed decorative />
+      </div>
+      <button className="btn btn-bottom" type="button" onClick={onStart}>
+        {JA.landing.start}
+      </button>
+    </main>
+  )
+}
 
 /** notice: 로그인 화면 아래 알림 (QR 실패, 로그인 끊김). 직접 로그인하면 그 결과로 바뀐다 */
 export function Login({ onSubmit, notice = null }: { onSubmit: (id: string, password: string) => Result; notice?: string | null }) {
@@ -264,7 +280,9 @@ export function Board({
   notice,
   onOpen,
   onBook,
-  onRecommend,
+  title = JA.appName,
+  onBack,
+  numbered = true,
 }: {
   profile: Profile
   stamps: Stamp[]
@@ -275,13 +293,22 @@ export function Board({
   notice: string | null
   onOpen: (p: Phrase) => void
   onBook: () => void
-  /** P4 「わたしに合う一言」. 창 아래 버튼 하나 (첫 도장 흐름은 그대로) */
-  onRecommend: () => void
+  /** P3 서울편: 상황 이름. 기본은 앱 이름 */
+  title?: string
+  /** P3 서울편: 상황 고르기로 돌아간다 */
+  onBack?: () => void
+  /** 창 이름 앞 번호(一 二 …). 순서가 없는 서울편 상황에서는 끈다 */
+  numbered?: boolean
 }) {
   const p = bookProgress(stamps, phrases)
   return (
     <main className="page board">
-      <h1 className="brand">{JA.appName}</h1>
+      {onBack && (
+        <button className="link back" type="button" onClick={onBack}>
+          {JA.seoul.toPlaces}
+        </button>
+      )}
+      <h1 className="brand">{title}</h1>
       <p className="lit-count">{JA.board.lit(p.count, p.total)}</p>
       {p.count === 0 && <p className="muted hint">{JA.board.hint}</p>}
       {pending > 0 && (
@@ -307,17 +334,12 @@ export function Board({
                 ) : (
                   <Pouch />
                 )}
-                <span className="win-label">
-                  {windowNo(i)}　{ph.label}
-                </span>
+                <span className="win-label">{numbered ? `${windowNo(i)}　${ph.label}` : ph.label}</span>
               </button>
             </li>
           )
         })}
       </ol>
-      <button className="btn btn-outline wide recommend-open" type="button" onClick={onRecommend}>
-        {JA.board.recommend}
-      </button>
       <nav className="tabs">
         <span className="tab is-on" aria-current="page">
           {JA.board.tab}
@@ -361,7 +383,7 @@ export function Loading() {
 }
 
 /** 로그인 뒤 한마디나 내 정보를 못 받았을 때. 다시 시도하거나 로그아웃한다 */
-export function LoadFailed({ message, onRetry, onLogout }: { message: string; onRetry: () => Promise<void>; onLogout: () => void }) {
+export function LoadFailed({ message, onRetry }: { message: string; onRetry: () => Promise<void> }) {
   const [busy, setBusy] = useState(false)
   async function retry() {
     setBusy(true)
@@ -376,9 +398,6 @@ export function LoadFailed({ message, onRetry, onLogout }: { message: string; on
       </p>
       <button className="btn wide" type="button" disabled={busy} onClick={retry}>
         {busy ? JA.load.busy : JA.load.retry}
-      </button>
-      <button className="link" type="button" disabled={busy} onClick={onLogout}>
-        {JA.board.logout}
       </button>
     </main>
   )
@@ -411,16 +430,21 @@ function Spoken({ ko, kana, className }: { ko: string; kana: string; className: 
   )
 }
 
-/** stamp: 이미 받은 한마디면 그 도장. 카드 맨 위에 받은 시각을 보인다 */
+/**
+ * stamp: 이미 받은 한마디면 그 도장. 카드 맨 위에 받은 시각을 보인다.
+ * heard: 이 한마디로 도장을 받은 사람 수 (P2 통계). 받기 전이거나 못 받았거나 0이면 그 줄을 보이지 않는다
+ */
 export function Card({
   phrase,
   stamp,
+  heard = null,
   onSaid,
   onBack,
   backLabel = JA.card.back,
 }: {
   phrase: Phrase
   stamp?: Stamp
+  heard?: number | null
   onSaid: () => void
   onBack: () => void
   /** 맞춤 한마디 결과에서 열었으면 「← おすすめへ」 */
@@ -432,6 +456,7 @@ export function Card({
         {backLabel}
       </button>
       {stamp && <p className="card-done">{JA.card.done(formatStampTime(stamp.at))}</p>}
+      {heard !== null && heard > 0 && <p className="heard">{JA.card.heard(heard)}</p>}
       <section className="say">
         <Spoken ko={phrase.ko} kana={phrase.kana} className="say-ko" />
         <p className="ja">{phrase.ja}</p>
@@ -478,6 +503,10 @@ export function Partner({ phrase, onOk, onAgain }: { phrase: Phrase; onOk: () =>
   )
 }
 
+/**
+ * phrases: 이 한마디가 속한 상황의 한마디. note가 있으면 「n つ目の灯り」 대신 그 줄(상황 낙관이 차오른 정도)을 보인다.
+ * P3: 위 버튼은 한마디판으로 돌아가기, 아래 버튼은 그 상황의 도장첩
+ */
 export function Stamped({
   phrase,
   profile,
@@ -485,6 +514,7 @@ export function Stamped({
   phrases,
   onBook,
   onBoard,
+  note,
 }: {
   phrase: Phrase
   profile: Profile
@@ -492,6 +522,7 @@ export function Stamped({
   phrases: Phrase[]
   onBook: () => void
   onBoard: () => void
+  note?: ReactNode
 }) {
   const stamp = stampOf(stamps, phrase.id)
   const p = bookProgress(stamps, phrases)
@@ -509,14 +540,13 @@ export function Stamped({
           {stamp && ` ・ ${formatStampTime(stamp.at)}`}
         </span>
       </p>
-      {/* 한마디판 밖(맞춤 한마디의 カフェ 등)은 판의 灯り 수에 들어가지 않는다 */}
-      <p className="lit-note">{phrases.some((ph) => ph.id === phrase.id) ? JA.stamped.lit(p.count) : JA.stamped.extra}</p>
+      {note ?? <p className="lit-note">{JA.stamped.lit(p.count)}</p>}
       <div className="stamped-actions">
-        <button className="btn" type="button" onClick={onBook}>
-          {JA.stamped.toBook}
-        </button>
-        <button className="btn btn-outline" type="button" onClick={onBoard}>
+        <button className="btn" type="button" onClick={onBoard}>
           {JA.stamped.toBoard}
+        </button>
+        <button className="btn btn-outline" type="button" onClick={onBook}>
+          {JA.stamped.toBook}
         </button>
       </div>
     </main>
@@ -537,13 +567,22 @@ export function Book({
   stamps,
   phrases,
   onBack,
-  onLogout,
+  onTry,
+  title = JA.book.cover,
+  coverSeal,
+  backLabel = JA.book.back,
 }: {
   profile: Profile
   stamps: Stamp[]
   phrases: Phrase[]
   onBack: () => void
-  onLogout: () => void
+  /** 아직인 장에서 그 한마디 카드로 바로 간다 */
+  onTry: (p: Phrase) => void
+  /** P3: 상황 도장첩 이름 (「カフェ帖」). 기본은 「イチマディ帖」 */
+  title?: string
+  /** P3: 표지 라벨 옆의 큰 상황 낙관. 있으면 라벨의 내 낙관은 뺀다 */
+  coverSeal?: ReactNode
+  backLabel?: string
 }) {
   const p = bookProgress(stamps, phrases)
   /** null = 표지 */
@@ -572,18 +611,11 @@ export function Book({
     setPage(next)
   }
 
-  // 한마디판의 도장첩 링크 옆에 있으면 잘못 누르기 쉬워서 표지 맨 아래에 둔다 (폰을 다음 사람에게 넘길 때)
-  const logout = (
-    <button className="link logout" type="button" onClick={() => window.confirm(JA.board.logoutConfirm) && onLogout()}>
-      {JA.board.logout}
-    </button>
-  )
-
   if (page === null) {
     return (
       <main className="page stack book">
         <button className="link back" type="button" onClick={onBack}>
-          {JA.book.back}
+          {backLabel}
         </button>
         <div className="book-stage">
           <button className={`tome${opening ? ' is-opening' : ''}`} type="button" onClick={open} aria-label={JA.book.openLabel}>
@@ -594,16 +626,15 @@ export function Book({
               <i />
               <i />
             </span>
+            {coverSeal && <span className="tome-seal">{coverSeal}</span>}
             <span className="tome-label">
-              <span className="tome-title">{JA.book.cover}</span>
-              <Seal animal={profile.animal} name={profile.koreanName} framed decorative />
+              <span className="tome-title">{title}</span>
+              {!coverSeal && <Seal animal={profile.animal} name={profile.koreanName} framed decorative />}
             </span>
             {p.complete && <span className="tome-done">{JA.book.closed}</span>}
           </button>
         </div>
         <p className="lit-count">{JA.board.lit(p.count, p.total)}</p>
-        <p className="muted book-hint">{JA.book.open}</p>
-        {logout}
       </main>
     )
   }
@@ -636,7 +667,13 @@ export function Book({
           {ph.ko}
         </p>
         <p className="leaf-ja">{ph.ja}</p>
-        {s && <p className="leaf-time">{formatStampTime(s.at)}</p>}
+        {s ? (
+          <p className="leaf-time">{formatStampTime(s.at)}</p>
+        ) : (
+          <button className="btn leaf-try" type="button" onClick={() => onTry(ph)}>
+            {JA.book.tryIt}
+          </button>
+        )}
       </article>
       {last && p.complete && (
         <div className="complete">
