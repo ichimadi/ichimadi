@@ -1,0 +1,9 @@
+@baseUrl = http://localhost:8000
+
+### Stats: 한마디별 「n명이 통했어요」와 행사 전체 (로그인 필요)
+GET {{baseUrl}}/api/stats
+Authorization: Bearer {{token}}
+
+### Stats of one category
+GET {{baseUrl}}/api/stats?set_code=hackathon
+Authorization: Bearer {{token}}

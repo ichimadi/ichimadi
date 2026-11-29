@@ -14,6 +14,11 @@ class Settings(BaseSettings):
     app_env: Literal["local", "test", "prod"] = "local"
     jwt_secret: str = "dev-secret-change-me"
     jwt_expire_hours: int = Field(default=72, gt=0)
+    # 게스트 계정 자동 발급(POST /api/auth/guest, ADR-007). 기본은 꺼짐: 행사 때 .env 에서 켠다.
+    # 상한은 guest- 로 시작하는 계정 수다. 로그인 없이 누구나 부를 수 있어서 둔다.
+    # 0이면 새 게스트를 받지 않는다.
+    guest_accounts_enabled: bool = False
+    guest_max_accounts: int = Field(default=500, ge=0)
     content_dir: Path = Path(__file__).resolve().parents[3] / "content"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.8-flash"
