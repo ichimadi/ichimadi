@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import type { HeardSource, NameGenerator, PhraseSource, Store } from '../core/types.ts'
 import { phrasesOf, seoulSet, setProgress } from '../core/seoul.ts'
 import { recommend } from '../core/recommend.ts'
@@ -15,9 +15,11 @@ import { isDeep, reduce } from './flow.ts'
 import { Eaves, Sky, ThemeToggle } from './hanok.tsx'
 import { Coach, GUIDES, type GuideKey } from './coach.tsx'
 import { Board, Book, Card, Landing, LoadFailed, Loading, Login, Opening, Partner, Setup, Stamped } from './screens.tsx'
-import { MapScreen } from './map.tsx'
 import { Places, SetNote, SetSeal, Shelf } from './seoul.tsx'
 import { Check, Recommended } from './recommend.tsx'
+
+/** 지도(Leaflet)는 열 때만 받는다. 첫 화면과 도장까지의 길을 무겁게 하지 않는다 */
+const MapScreen = lazy(() => import('./map.tsx').then((m) => ({ default: m.MapScreen })))
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
@@ -315,6 +317,18 @@ export function App({
         />,
         { orb: true, coach: coach('board') },
       )
+    case 'map':
+      return scene(
+        <Suspense fallback={<Loading />}>
+          <MapScreen
+            stamps={stamps}
+            phrases={phrases}
+            onOpen={(set) => dispatch({ type: 'openSet', set })}
+            onPouch={() => dispatch({ type: 'toBoard' })}
+            onBook={() => dispatch({ type: 'toShelf' })}
+          />
+        </Suspense>,
+      )
     case 'set':
       return scene(
         <Board
@@ -339,15 +353,6 @@ export function App({
           onOpen={(set) => dispatch({ type: 'toBook', set })}
           onMap={() => dispatch({ type: 'toMap' })}
           onPouch={() => dispatch({ type: 'toBoard' })}
-        />,
-      )
-    case 'map':
-      return scene(
-        <MapScreen
-          stamps={stamps}
-          phrases={phrases}
-          onPouch={() => dispatch({ type: 'toBoard' })}
-          onBook={() => dispatch({ type: 'toShelf' })}
         />,
       )
     case 'check':

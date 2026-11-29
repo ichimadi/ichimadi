@@ -155,7 +155,7 @@ test('도장첩의 아직인 장에서 그 한마디 카드로 바로 간다', (
   assert.deepEqual(reduce(inBook, { type: 'openPouch', phrase: phrases[1], instant: true })?.screen, { kind: 'card', phrase: phrases[1] })
 })
 
-test('아래 탭 3개: マップ · 福袋(상황 고르기) · スタンプ帳(책장) 사이를 오간다. 뒤로 가기는 マップ→상황 고르기', () => {
+test('아래 탭 3개: マップ · 福袋(상황 고르기) · スタンプ帳(책장) 사이를 오간다. マップ의 가게를 누르면 그 상황 한마디판, 뒤로 가기는 상황 고르기', () => {
   const phrases = [phrase('cafe1', 'cafe')]
   const board = signedIn(phrases)
   const map = reduce(board, { type: 'toMap' })
@@ -173,7 +173,9 @@ test('아래 탭 3개: マップ · 福袋(상황 고르기) · スタンプ帳(
   assert.equal(reduce(card, { type: 'toMap' }), card)
   const book = reduce(shelf, { type: 'toBook', set: 'cafe' })
   assert.equal(reduce(book, { type: 'toMap' }), book)
-  // マップ에서는 한마디를 열거나 상황을 고르지 않는다
-  assert.equal(reduce(map, { type: 'openSet', set: 'cafe' }), map)
+  // マップ의 가게를 누르면 그 상황 한마디판. 한마디가 없는 상황의 가게는 マップ에 머문다
+  assert.deepEqual(reduce(map, { type: 'openSet', set: 'cafe' })?.screen, { kind: 'set', set: 'cafe' })
+  assert.equal(reduce(map, { type: 'openSet', set: 'food' }), map)
+  // マップ에서 복주머니(한마디)를 바로 열지는 않는다
   assert.equal(reduce(map, { type: 'openPouch', phrase: phrases[0], instant: true }), map)
 })

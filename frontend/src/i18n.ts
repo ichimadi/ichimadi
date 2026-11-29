@@ -119,10 +119,27 @@ export const JA = {
     seal: (name: string) => `${name}の印`,
     filled: (name: string, n: number, total: number) => `${name}の印に朱がたまりました ${n} / ${total}`,
   },
+  /** 지도 (dev, 발표용 확장) */
   map: {
-    hint: '地図の上で、福袋を開けよう',
-    slot: 'マップ',
-    soon: '（準備中）',
+    title: '近くのお店',
+    locating: '現在地を探しています…',
+    demo: 'お店をタップすると、そこで使えるひとことが出ます',
+    far: '現在地から遠いため、明洞のあたりを表示しています',
+    unknown: '現在地がわからないため、明洞のあたりを表示しています',
+    toMe: '現在地に戻る',
+    partner: '提携店',
+    shop: 'お店',
+    perk: '特典',
+    close: '閉じる ×',
+    empty: 'この場面のひとことは準備中です',
+    open: (name: string) => `${name}のひとことを開く`,
+    strip: (n: number) => `イチマディ特典のあるお店 ${n}`,
+    plainNote: 'ひとことはどのお店でも使えます',
+    coupon: 'イチマディ特典',
+    locked: 'この場面のひとことが通じると使えます',
+    unlocked: '使えます',
+    showStaff: '店員さんに見せる',
+    backFromStaff: '← 戻る',
   },
   partner: {
     show: 'この画面を相手に見せてください',
@@ -192,6 +209,9 @@ export const JA = {
 }
 
 export const PARTNER = {
+  /** 점원에게 보이는 쿠폰 화면 */
+  couponTitle: '이치마디 쿠폰',
+  couponLead: '한국어로 주문하신 손님이에요. 이 혜택을 부탁드려요',
   lead: '알아들으셨으면 「알아들었어요」, 잘 안 들렸으면 「다시 한 번」을 눌러 주세요',
   ok: '알아들었어요',
   again: '다시 한 번',

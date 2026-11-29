@@ -19,7 +19,7 @@ export type Screen =
   | { kind: 'stamped'; phrase: Phrase }
   /** 도장첩 책장 */
   | { kind: 'shelf' }
-  /** マップ 탭. 지도 칸은 팀원이 채운다 (ui/map.tsx) */
+  /** マップ 탭: 내 위치와 가게. 가게를 누르면 그 상황의 한마디판 (ui/map.tsx) */
   | { kind: 'map' }
   /** 한 상황의 도장첩 */
   | { kind: 'book'; set: string; closed: boolean }
@@ -48,7 +48,7 @@ export type State = Session | null
 export type Event =
   | { type: 'signedIn'; accountId: string; profile: Profile; stamps: Stamp[]; phrases: Phrase[]; first: FirstScreen }
   | { type: 'profileSaved'; profile: Profile }
-  /** 상황 고르기에서 상황 하나를 연다 */
+  /** 상황 고르기(또는 マップ의 가게)에서 상황 하나를 연다 */
   | { type: 'openSet'; set: string }
   | { type: 'openPouch'; phrase: Phrase; instant: boolean }
   | { type: 'pouchOpened' }
@@ -153,7 +153,7 @@ export function reduce(state: State, e: Event): State {
     case 'profileSaved':
       return s.kind === 'setup' ? { ...state, profile: e.profile, screen: { kind: firstScreen(e.profile) } } : state
     case 'openSet':
-      return s.kind === 'board' && phrasesOf(state.phrases, e.set).length > 0 ? go({ kind: 'set', set: e.set }) : state
+      return (s.kind === 'board' || s.kind === 'map') && phrasesOf(state.phrases, e.set).length > 0 ? go({ kind: 'set', set: e.set }) : state
     case 'openPouch': {
       // 도장첩의 아직인 장에서도 바로 그 한마디 카드로 간다
       if (s.kind !== 'set' && s.kind !== 'book') return state
