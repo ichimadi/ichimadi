@@ -59,7 +59,7 @@ backend/
 - 인증은 `HTTPBearer` 기반 `get_current_user` 의존성으로 한다. JWT 만료는 72시간(행사 기간을 덮도록).
 - 회원가입·관리자용 API는 만들지 않는다. 계정 발급과 리셋은 `scripts/`에서만 한다.
 - 비밀번호, 토큰, 계정 CSV 내용, 일본어 이름, LLM 응답 원문을 로그로 남기지 않는다.
-- LLM은 이름 후보와 P4 한마디 선택에만 쓴다. 한마디 문장은 생성하지 않는다. P4는 후보 id와 `reason_code`만 받고, 실패하면 규칙 추천으로 200(`source: "rule"`)을 준다(ADR-006). LLM 출력은 서버가 검증한 뒤에만 저장·반환하고, 실패하면 503 `name_suggest_unavailable`(FE가 `temporaryNameGenerator`로 대비). 입력은 성+이름 전체, 출력은 FE `NameCandidate`와 같은 `{name, note}`.
+- LLM은 이름 후보와 P4 한마디 선택에만 쓴다. 한마디 문장은 생성하지 않는다. P4는 후보 id와 `reason_code`만 받고, 실패하면 규칙 추천으로 200(`source: "rule"`)을 준다(ADR-006). 이름 후보는 LLM 출력을 서버가 검증한 뒤에만 저장·반환하고, 실패하면 503 `name_suggest_unavailable`(FE가 `temporaryNameGenerator`로 대비). 입력은 성+이름 전체, 출력은 FE `NameCandidate`와 같은 `{name, note}`.
 - 테스트에서 실제 LLM을 부르지 않는다. `get_name_generator`·`get_phrase_picker`를 가짜 구현으로 바꾼다. 실제 모델 측정은 `evals/`에서만 한다.
 - `frontend/`의 파일은 수정하지 않는다. 계약을 바꿔야 하면 무엇을 바꿀지 먼저 제안한다.
 
