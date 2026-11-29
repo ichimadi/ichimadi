@@ -16,6 +16,8 @@ export type Screen =
   | { kind: 'stamped'; phrase: Phrase }
   /** 도장첩 책장 */
   | { kind: 'shelf' }
+  /** 지도: 내 위치와 가게. 가게를 누르면 그 상황의 한마디 */
+  | { kind: 'map' }
   /** 한 상황의 도장첩 */
   | { kind: 'book'; set: string; closed: boolean }
 
@@ -57,6 +59,7 @@ export type Event =
   /** 지금 한마디(또는 도장첩)의 상황 한마디판으로 */
   | { type: 'toSet' }
   | { type: 'toShelf' }
+  | { type: 'toMap' }
   /** set이 없으면 지금 한마디(또는 상황)의 도장첩 */
   | { type: 'toBook'; set?: string }
   | { type: 'closeBook' }
@@ -90,7 +93,7 @@ function currentSet(s: Screen): string | undefined {
   }
 }
 
-/** 뒤로 가기로 한 단계 돌아갈 화면. 카드·도장→상황 한마디판, 상대방→카드, 도장첩→책장, 책장·상황 한마디판→상황 고르기 */
+/** 뒤로 가기로 한 단계 돌아갈 화면. 카드·도장→상황 한마디판, 상대방→카드, 도장첩→책장, 책장·지도·상황 한마디판→상황 고르기 */
 function backFrom(s: Screen): Screen {
   switch (s.kind) {
     case 'partner':
@@ -103,6 +106,7 @@ function backFrom(s: Screen): Screen {
       return { kind: 'shelf' }
     case 'set':
     case 'shelf':
+    case 'map':
       return { kind: 'board' }
     default:
       return s
@@ -128,7 +132,7 @@ export function reduce(state: State, e: Event): State {
     case 'profileSaved':
       return s.kind === 'setup' ? { ...state, profile: e.profile, screen: { kind: firstScreen(e.profile) } } : state
     case 'openSet':
-      return s.kind === 'board' && phrasesOf(state.phrases, e.set).length > 0 ? go({ kind: 'set', set: e.set }) : state
+      return (s.kind === 'board' || s.kind === 'map') && phrasesOf(state.phrases, e.set).length > 0 ? go({ kind: 'set', set: e.set }) : state
     case 'openPouch': {
       // 도장첩의 아직인 장에서도 바로 그 한마디 카드로 간다
       if (s.kind !== 'set' && s.kind !== 'book') return state
@@ -153,7 +157,9 @@ export function reduce(state: State, e: Event): State {
       return { ...state, stamps, stampNotice: null, screen: { kind: 'stamped', phrase: s.phrase } }
     }
     case 'toBoard':
-      return s.kind === 'set' || s.kind === 'shelf' ? go({ kind: 'board' }) : state
+      return s.kind === 'set' || s.kind === 'shelf' || s.kind === 'map' ? go({ kind: 'board' }) : state
+    case 'toMap':
+      return s.kind === 'board' ? go({ kind: 'map' }) : state
     case 'toSet': {
       if (s.kind !== 'card' && s.kind !== 'stamped' && s.kind !== 'book') return state
       const set = currentSet(s)

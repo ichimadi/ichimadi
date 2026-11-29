@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import type { HeardSource, NameGenerator, PhraseSource, Store } from '../core/types.ts'
 import { phrasesOf, seoulSet, setProgress } from '../core/seoul.ts'
 import { errorMessage } from '../api/client.ts'
@@ -14,6 +14,9 @@ import { Eaves, Sky, ThemeToggle } from './hanok.tsx'
 import { Coach, GUIDES, type GuideKey } from './coach.tsx'
 import { Board, Book, Card, Landing, LoadFailed, Loading, Login, Opening, Partner, Setup, Stamped } from './screens.tsx'
 import { Places, SetNote, SetSeal, Shelf } from './seoul.tsx'
+
+/** 지도(Leaflet)는 열 때만 받는다. 첫 화면과 도장까지의 길을 무겁게 하지 않는다 */
+const MapScreen = lazy(() => import('./map.tsx').then((m) => ({ default: m.MapScreen })))
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
@@ -304,8 +307,20 @@ export function App({
           notice={stampNotice}
           onOpen={(set) => dispatch({ type: 'openSet', set })}
           onShelf={() => dispatch({ type: 'toShelf' })}
+          onMap={() => dispatch({ type: 'toMap' })}
         />,
         { orb: true, coach: coach('board') },
+      )
+    case 'map':
+      return scene(
+        <Suspense fallback={<Loading />}>
+          <MapScreen
+            stamps={stamps}
+            phrases={phrases}
+            onOpen={(set) => dispatch({ type: 'openSet', set })}
+            onBack={() => dispatch({ type: 'toBoard' })}
+          />
+        </Suspense>,
       )
     case 'set':
       return scene(

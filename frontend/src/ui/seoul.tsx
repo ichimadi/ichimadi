@@ -76,6 +76,7 @@ export function Places({
   notice,
   onOpen,
   onShelf,
+  onMap,
 }: {
   stamps: Stamp[]
   phrases: Phrase[]
@@ -83,6 +84,7 @@ export function Places({
   notice: string | null
   onOpen: (set: string) => void
   onShelf: () => void
+  onMap: () => void
 }) {
   const sets = activeSets(phrases)
   const progress = sets.map((s) => ({ set: s, ...setProgress(stamps, phrases, s.code) }))
@@ -121,6 +123,9 @@ export function Places({
         <span className="tab is-on" aria-current="page">
           {JA.board.tab}
         </span>
+        <button className="tab" type="button" onClick={onMap}>
+          {JA.map.tab}
+        </button>
         <button className="tab" type="button" onClick={onShelf}>
           {JA.board.book}
         </button>

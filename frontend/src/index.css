@@ -1695,3 +1695,282 @@ ol {
     transition: none;
   }
 }
+
+/* 지도 (dev, 발표용 확장): 화면을 채우는 지도 + 위에 뜨는 안내·범례. 제휴업체는 상황 낙관 핀, 일반 가게는 창호지 점 */
+:root {
+  /* 밤: 흑백을 뒤집어 어둡게, 반투명으로 남색 하늘이 비친다 */
+  --map-tiles: grayscale(1) invert(1) brightness(0.9) contrast(1.15);
+  --map-tiles-opacity: 0.32;
+  --map-bg: #1b2142;
+  --map-float: rgba(18, 23, 51, 0.86);
+}
+:root:not([data-theme='night']) {
+  /* 낮: 흑백, 반투명으로 창호지색이 비친다 */
+  --map-tiles: grayscale(1) contrast(1.1);
+  --map-tiles-opacity: 0.38;
+  --map-bg: #f3e6cc;
+  --map-float: rgba(246, 236, 214, 0.92);
+}
+
+.map-page {
+  gap: 8px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.map-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.map-head .back {
+  margin-left: -8px;
+  flex: none;
+}
+
+.map-title {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.map-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 360px;
+  border: 3px solid var(--frame);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 0 24px var(--glow);
+}
+
+.map,
+.map.leaflet-container {
+  position: absolute;
+  inset: 0;
+  background: var(--map-bg);
+  font-family: var(--f-ja);
+}
+
+.map .leaflet-tile-pane {
+  filter: var(--map-tiles);
+  opacity: var(--map-tiles-opacity);
+}
+
+.map .leaflet-control-attribution {
+  font-size: 0.6rem;
+  background: var(--map-float);
+  color: var(--muted);
+}
+
+.map .leaflet-control-attribution a {
+  color: inherit;
+}
+
+.map-status,
+.map-legend {
+  position: absolute;
+  z-index: 500;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--map-float);
+  color: var(--ink);
+  font-size: 0.8rem;
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+
+.map-status {
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  text-align: center;
+  border-radius: 12px;
+  font-size: 0.75rem;
+}
+
+.map-legend {
+  left: 10px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-partner,
+.legend-shop {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+}
+
+.legend-shop {
+  margin-left: 8px;
+  background: var(--hanji);
+  border: 2px solid var(--frame);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.legend-partner {
+  background: var(--red);
+  border-radius: 3px;
+}
+
+.pin {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pin-partner .sseal {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+}
+
+.pin-shop .pin-dot {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--hanji);
+  border: 3px solid var(--frame);
+  box-sizing: border-box;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.pin-name {
+  margin-top: 3px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-family: var(--f-ko);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.5;
+  background: var(--hanji);
+  color: var(--hanji-ink);
+  border: 1px solid var(--frame);
+}
+
+.pin-partner .pin-name {
+  font-size: 0.8rem;
+}
+
+.leaflet-interactive.pin-me {
+  stroke: var(--hanji);
+  fill: var(--accent);
+  fill-opacity: 1;
+}
+
+.map-me {
+  position: absolute;
+  right: 10px;
+  bottom: 24px;
+  z-index: 500;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--frame);
+  background: var(--hanji);
+  display: grid;
+  place-items: center;
+}
+
+.map-me span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--hanji-ink);
+}
+
+.shop-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 6px 18px max(18px, env(safe-area-inset-bottom));
+  background: var(--hanji);
+  color: var(--hanji-ink);
+  border: 3px solid var(--frame);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -6px 24px var(--glow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.shop-sheet .muted {
+  color: var(--hanji-muted);
+  margin: 0;
+}
+
+.sheet-close {
+  align-self: flex-end;
+  color: var(--hanji-muted);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: -8px;
+}
+
+.sheet-head .sseal {
+  width: 56px;
+  height: 56px;
+  flex: none;
+}
+
+.shop-name {
+  margin: 0;
+  font-family: var(--f-ko);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.shop-perk {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--frame);
+  border-radius: 10px;
+  line-height: 1.5;
+}
+
+.sheet-phrases {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sheet-phrases li {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--leaf-rule);
+}
+
+.sheet-phrases li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.sheet-phrases .ko {
+  font-family: var(--f-ko-mincho);
+  font-size: 1.1rem;
+}

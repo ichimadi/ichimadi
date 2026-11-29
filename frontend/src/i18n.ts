@@ -116,6 +116,22 @@ export const JA = {
     seal: (name: string) => `${name}の印`,
     filled: (name: string, n: number, total: number) => `${name}の印に朱がたまりました ${n} / ${total}`,
   },
+  /** 지도 (dev, 발표용 확장) */
+  map: {
+    tab: '地図',
+    title: '近くのお店',
+    locating: '現在地を探しています…',
+    demo: 'お店をタップすると、そこで使えるひとことが出ます',
+    far: '現在地から遠いため、明洞のあたりを表示しています',
+    unknown: '現在地がわからないため、明洞のあたりを表示しています',
+    toMe: '現在地に戻る',
+    partner: '提携店',
+    shop: 'お店',
+    perk: '特典',
+    close: '閉じる ×',
+    empty: 'この場面のひとことは準備中です',
+    open: (name: string) => `${name}のひとことを開く`,
+  },
   partner: {
     show: 'この画面を相手に見せてください',
   },
