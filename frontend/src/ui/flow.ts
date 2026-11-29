@@ -41,6 +41,8 @@ export type Session = {
   screen: Screen
   stampNotice: string | null
   opened: string[]
+  /** マップ의 가게 핀으로 상황 한마디판에 들어왔으면 그 가게 id. 쿠폰을 보이고, 뒤로 가기는 マップ로. 탭을 옮기면 지운다 */
+  shop?: string
 }
 
 /** null이면 로그인 화면 */
@@ -50,7 +52,7 @@ export type Event =
   | { type: 'signedIn'; accountId: string; profile: Profile; stamps: Stamp[]; phrases: Phrase[]; first: FirstScreen }
   | { type: 'profileSaved'; profile: Profile }
   /** 상황 고르기(또는 マップ의 가게)에서 상황 하나를 연다 */
-  | { type: 'openSet'; set: string }
+  | { type: 'openSet'; set: string; shop?: string }
   | { type: 'openPouch'; phrase: Phrase; instant: boolean }
   | { type: 'pouchOpened' }
   | { type: 'said' }
@@ -149,6 +151,8 @@ export function reduce(state: State, e: Event): State {
   }
   const s = state.screen
   const go = (screen: Screen): State => ({ ...state, screen })
+  /** 탭·상황 고르기로 옮길 때. マップ 가게 표시를 지운다 */
+  const leave = (screen: Screen): State => ({ ...state, screen, shop: undefined })
 
   switch (e.type) {
     case 'profileSaved':
@@ -156,7 +160,8 @@ export function reduce(state: State, e: Event): State {
       // 도장·이름을 처음 정하면 바로 레벨 진단(P4). 건너뛰면 상황 고르기
       return { ...state, profile: e.profile, screen: firstScreen(e.profile) === 'board' ? { kind: 'check', first: true } : { kind: 'setup' } }
     case 'openSet':
-      return (s.kind === 'board' || s.kind === 'map') && phrasesOf(state.phrases, e.set).length > 0 ? go({ kind: 'set', set: e.set }) : state
+      if ((s.kind !== 'board' && s.kind !== 'map') || phrasesOf(state.phrases, e.set).length === 0) return state
+      return { ...state, screen: { kind: 'set', set: e.set }, shop: s.kind === 'map' ? e.shop : undefined }
     case 'openPouch': {
       // 도장첩의 아직인 장, マップ 가게 시트의 한마디에서도 상황 한마디판과 같은 길(복주머니 → 카드)로 간다
       if (s.kind !== 'set' && s.kind !== 'book' && s.kind !== 'map') return state
@@ -181,16 +186,16 @@ export function reduce(state: State, e: Event): State {
       return { ...state, stamps, stampNotice: null, screen: { kind: 'stamped', phrase: s.phrase } }
     }
     case 'toBoard':
-      return ['set', 'shelf', 'map', 'check', 'recommended'].includes(s.kind) ? go({ kind: 'board' }) : state
+      return ['set', 'shelf', 'map', 'check', 'recommended'].includes(s.kind) ? leave({ kind: 'board' }) : state
     case 'toSet': {
       if (s.kind !== 'card' && s.kind !== 'stamped' && s.kind !== 'book') return state
       const set = currentSet(s)
       return set ? go({ kind: 'set', set }) : state
     }
     case 'toShelf':
-      return s.kind === 'board' || s.kind === 'set' || s.kind === 'book' || s.kind === 'map' ? go({ kind: 'shelf' }) : state
+      return s.kind === 'board' || s.kind === 'set' || s.kind === 'book' || s.kind === 'map' ? leave({ kind: 'shelf' }) : state
     case 'toMap':
-      return s.kind === 'board' || s.kind === 'set' || s.kind === 'shelf' ? go({ kind: 'map' }) : state
+      return s.kind === 'board' || s.kind === 'set' || s.kind === 'shelf' ? leave({ kind: 'map' }) : state
     case 'toBook': {
       if (s.kind !== 'shelf' && s.kind !== 'set' && s.kind !== 'stamped') return state
       const set = e.set ?? currentSet(s)
@@ -209,6 +214,8 @@ export function reduce(state: State, e: Event): State {
     case 'openBook':
       return s.kind === 'book' ? go({ ...s, closed: false }) : state
     case 'back':
+      // マップ 가게로 들어온 상황 한마디판은 マップ로 돌아간다
+      if (s.kind === 'set' && state.shop) return leave({ kind: 'map' })
       return isDeep(s) ? go(backFrom(s)) : state
   }
 }

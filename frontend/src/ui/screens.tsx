@@ -283,6 +283,8 @@ export function Board({
   onMap,
   title = JA.appName,
   onBack,
+  backLabel = JA.seoul.toPlaces,
+  coupon,
   numbered = true,
 }: {
   profile: Profile
@@ -300,6 +302,10 @@ export function Board({
   title?: string
   /** P3 서울편: 상황 고르기로 돌아간다 */
   onBack?: () => void
+  /** 뒤로 가기 문구. マップ에서 왔으면 「← マップへ」 */
+  backLabel?: string
+  /** マップ의 제휴 가게로 들어왔으면 그 가게 쿠폰 (창 위) */
+  coupon?: ReactNode
   /** 창 이름 앞 번호(一 二 …). 순서가 없는 서울편 상황에서는 끈다 */
   numbered?: boolean
 }) {
@@ -308,7 +314,7 @@ export function Board({
     <main className="page board">
       {onBack && (
         <button className="link back" type="button" onClick={onBack}>
-          {JA.seoul.toPlaces}
+          {backLabel}
         </button>
       )}
       <h1 className="brand">{title}</h1>
@@ -324,6 +330,7 @@ export function Board({
           {notice}
         </p>
       )}
+      {coupon}
       <ol className="wall">
         {phrases.map((ph, i) => {
           const got = !!stampOf(stamps, ph.id)

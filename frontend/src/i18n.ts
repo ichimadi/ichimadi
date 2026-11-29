@@ -140,6 +140,7 @@ export const JA = {
     unlocked: '使えます',
     showStaff: '店員さんに見せる',
     backFromStaff: '← 戻る',
+    backToMap: '← マップへ',
   },
   partner: {
     show: 'この画面を相手に見せてください',

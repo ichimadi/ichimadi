@@ -199,3 +199,22 @@ test('처음 도장·이름을 정하면 바로 레벨 진단(first). 「あと�
   // 이미 정한 사람은 진단 없이 상황 고르기
   assert.deepEqual(signedIn([phrase('cafe1', 'cafe')])?.screen, { kind: 'board' })
 })
+
+test('マップ 가게 핀으로 들어온 상황 한마디판: 가게를 기억하고, 카드에서 돌아와도 유지, 뒤로 가기는 マップ', () => {
+  const phrases = [phrase('cafe1', 'cafe')]
+  const map = reduce(signedIn(phrases), { type: 'toMap' })
+  const set = reduce(map, { type: 'openSet', set: 'cafe', shop: 'cafe-hanmogeum' })
+  assert.deepEqual(set?.screen, { kind: 'set', set: 'cafe' })
+  assert.equal(set?.shop, 'cafe-hanmogeum')
+  const card = reduce(set, { type: 'openPouch', phrase: phrases[0], instant: true })
+  const backToSet = reduce(card, { type: 'back' })
+  assert.deepEqual(backToSet?.screen, { kind: 'set', set: 'cafe' })
+  assert.equal(backToSet?.shop, 'cafe-hanmogeum')
+  const backToMap = reduce(backToSet, { type: 'back' })
+  assert.deepEqual(backToMap?.screen, { kind: 'map' })
+  assert.equal(backToMap?.shop, undefined)
+  // 福袋 탭(상황 고르기)에서 들어오면 가게가 없고 뒤로 가기는 상황 고르기
+  const fromBoard = reduce(reduce(set, { type: 'toBoard' }), { type: 'openSet', set: 'cafe' })
+  assert.equal(fromBoard?.shop, undefined)
+  assert.deepEqual(reduce(fromBoard, { type: 'back' })?.screen, { kind: 'board' })
+})
