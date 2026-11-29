@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 import pytest
 
-from app.core.security import verify_password
+from app.core.security import UNUSABLE_PASSWORD_HASH, verify_password
 from app.models import NameSuggestion, Stamp, StampProfile
 from scripts.reset import main, reset_accounts
 
@@ -24,6 +24,20 @@ def test_reset_isolation(db, seeded, make_user):
     assert db.get(Stamp, (b.id, "q1")) is not None
     assert db.get(StampProfile, b.id) is not None
     assert verify_password("4821", b.password_hash)
+
+
+def test_reset_never_gives_a_password_to_passwordless_accounts(db, seeded, make_user):
+    """게스트·더미(비밀번호 없음)는 --new-password 를 해도 로그인 불가로 남는다 (ADR-007)."""
+    judge = make_user("judge01", role="spare")
+    guest = make_user("guest-aaaaaaaaaaaa", role="spare")
+    guest.password_hash = UNUSABLE_PASSWORD_HASH
+    db.add(Stamp(user_id=guest.id, phrase_id="q1"))
+    db.flush()
+    accounts = reset_accounts(db, [judge, guest], new_passwords=True)
+    assert [a["login_id"] for a in accounts] == ["judge01"]
+    assert guest.password_hash == UNUSABLE_PASSWORD_HASH
+    db.expire_all()
+    assert db.get(Stamp, (guest.id, "q1")) is None  # 도장은 그대로 지워진다
 
 
 def test_reset_without_new_password(db, seeded, make_user):

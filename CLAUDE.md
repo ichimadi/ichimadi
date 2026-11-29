@@ -45,7 +45,7 @@ KOREC 해커톤 출품작. **코드 프리즈: 2026-11-29(일) 17:00.** 그 뒤�
 - 계약의 원본은 `docs/api/openapi.json`이다. BE 엔드포인트를 바꾸면 이 파일을 다시 생성해서 같은 커밋에 넣는다.
 - FE는 API 타입을 손으로 쓰지 않는다. `openapi.json`에서 생성한다.
 - 모든 API는 `/api` 아래에 있다. 에러 응답은 항상 `{"code": "...", "message_ja": "..."}` 형식이다.
-- 인증: `Authorization: Bearer <JWT>`. 회원가입 API는 없다. 계정은 스크립트로 미리 발급한다.
+- 인증: `Authorization: Bearer <JWT>`. 회원가입 API는 없다. 계정은 스크립트로 미리 발급한다. 예외는 게스트 자동 발급(`POST /api/auth/guest`) 하나뿐이고 기본은 꺼져 있다(ADR-007).
 
 ## 자주 쓰는 명령 (레포 루트에서)
 

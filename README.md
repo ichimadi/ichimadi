@@ -49,6 +49,9 @@ docker compose up -d --build db api
 docker compose run --rm api alembic upgrade head
 docker compose run --rm api python -m scripts.seed
 docker compose run --rm api python -m scripts.create_accounts --prefix j --count 12 --role judge
+# 발표용 더미 데이터(P2). 더미는 spare 라 실제 통계에 섞인다. 끝나면 --remove (둘 다 확인을 묻는다)
+docker compose run --rm api python -m scripts.seed_demo_stats --count 30
+docker compose run --rm api python -m scripts.seed_demo_stats --remove
 ```
 
 시드는 카테고리 1개·한마디 6개를 넣습니다. 다시 실행해도 중복되지 않고, 원본에서 빠진 항목은 비활성화됩니다.
@@ -56,6 +59,10 @@ docker compose run --rm api python -m scripts.create_accounts --prefix j --count
 
 발급된 계정은 `backend/j.accounts.csv`에만 기록됩니다. 기존 아이디는 건너뛰고, 기존 CSV는 덮어쓰지 않습니다.
 다시 발급할 때는 `--out 다른이름.accounts.csv`를 지정하세요. CSV는 Git에서 제외됩니다.
+
+게스트 계정([ADR-007](docs/adr/ADR-007-guest-accounts.md)): `GUEST_ACCOUNTS_ENABLED=true`(기본 꺼짐)이면 아이디·비밀번호가 없는 QR 공용 주소로 들어온 사람마다 계정이 자동으로 만들어집니다(`POST /api/auth/guest`, 상한 `GUEST_MAX_ACCOUNTS`). 카드(`#login=`)와 저장된 로그인이 있으면 그쪽이 먼저입니다.
+공용 QR(포스터)은 `cd frontend && npm run qr:guest -- --base-url https://<주소>`로 만듭니다(`frontend/qr-guest/guest.html`, 주소만 담겨 비밀이 없습니다).
+통계 `GET /api/stats`는 로그인한 사용자가 부르고, `judge`·`spare` 계정만 셉니다(게스트와 더미 포함, `team`·`demo` 제외).
 
 `backend/http/`에 로그인·프로필·도장·한마디·이름 후보 요청이 있습니다.
 HTTP 클라이언트의 비공개 환경에 `loginId`, `password`, 로그인 응답의 `access_token`을 `token`으로 설정하세요.

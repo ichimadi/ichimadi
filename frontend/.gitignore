@@ -2,3 +2,4 @@ node_modules
 dist
 *.local
 qr-cards/
+qr-guest/

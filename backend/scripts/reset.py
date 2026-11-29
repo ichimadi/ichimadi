@@ -5,7 +5,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.core.normalize import normalize_login_id
-from app.core.security import hash_password
+from app.core.security import UNUSABLE_PASSWORD_HASH, hash_password
 from app.db import SessionLocal
 from app.models import NameSuggestion, Stamp, StampProfile, User, UserRole
 from scripts.create_accounts import new_password, write_accounts
@@ -20,6 +20,8 @@ def reset_accounts(
     accounts = []
     if new_passwords:
         for user in users:
+            if user.password_hash == UNUSABLE_PASSWORD_HASH:
+                continue  # 비밀번호 없는 계정(게스트·더미, ADR-007)은 계속 로그인 불가로 둔다
             password = new_password()
             user.password_hash = hash_password(password)
             accounts.append(

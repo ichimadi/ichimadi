@@ -26,7 +26,7 @@ backend/
 │  ├─ services/        # 비즈니스 로직 (라우터는 얇게)
 │  └─ llm/             # NameGenerator 인터페이스와 Gemini 구현 (호출만, 검증은 services)
 ├─ alembic/            # 마이그레이션
-├─ scripts/            # create_accounts.py, reset.py, seed.py, export_openapi.py
+├─ scripts/            # create_accounts.py, reset.py, seed.py, seed_demo_stats.py, export_openapi.py
 ├─ http/               # 수동 테스트용 .http 파일
 └─ tests/
 ```
@@ -46,7 +46,8 @@ backend/
 - `phrases`(id TEXT `q1`…, set_code FK, sort_order, label, ko, kana, ja_meaning, usage_ja, reply_ko, reply_kana, reply_ja, is_active) — `content/phrases.json`에서 시드, 지우지 않고 비활성화
 - `stamps`(user_id, phrase_id, stamped_at) — **PK (user_id, phrase_id)**. 한마디당 도장은 하나. 진행도·완료는 **카테고리별**
 - `name_suggestions`(input_key PK, candidates JSONB, model, created_at) — LLM 이름 후보 캐시
-- 통계(P2)는 **role이 judge·spare인 사용자만** 센다(팀 테스트 기록 제외)
+- 통계(P2)는 **role이 judge·spare인 사용자만** 센다(팀 테스트 기록 제외). `GET /api/stats`(`services/stats.py`, 뷰·마이그레이션 없음). 발표용 더미는 `scripts/seed_demo_stats.py`(`dummy-` 계정, 끝나면 `--remove`)
+- 게스트 계정(ADR-007): `guest-` + 무작위 12자리, role `spare`, `password_hash`는 로그인 불가 값 `!`(`UNUSABLE_PASSWORD_HASH`)
 
 ## 반드시 지킬 것
 
@@ -56,7 +57,7 @@ backend/
 - 모든 엔드포인트는 `response_model`, `tags`, `summary`를 단다. 스키마에는 `json_schema_extra`로 예시를 넣는다(Swagger에 그대로 보임).
 - 에러는 `AppError(code, message_ja, status)`를 raise하고, 전역 핸들러가 `{"code", "message_ja"}`로 바꾼다. FastAPI 기본 `{"detail": ...}`을 그대로 내보내지 않는다(422 검증 에러 포함).
 - 인증은 `HTTPBearer` 기반 `get_current_user` 의존성으로 한다. JWT 만료는 72시간(행사 기간을 덮도록).
-- 회원가입·관리자용 API는 만들지 않는다. 계정 발급과 리셋은 `scripts/`에서만 한다.
+- 회원가입·관리자용 API는 만들지 않는다. 계정 발급과 리셋은 `scripts/`에서만 한다. 예외는 게스트 자동 발급(`POST /api/auth/guest`) 하나뿐이고, 기본은 꺼짐(`GUEST_ACCOUNTS_ENABLED`)이며 상한(`GUEST_MAX_ACCOUNTS`)이 있다(ADR-007).
 - 비밀번호, 토큰, 계정 CSV 내용, 일본어 이름, LLM 응답 원문을 로그로 남기지 않는다.
 - LLM은 이름 후보에만 쓴다. 한마디 문장은 생성하지 않는다. LLM 출력은 서버가 검증한 뒤에만 저장·반환하고, 실패하면 503 `name_suggest_unavailable`(FE가 `temporaryNameGenerator`로 대비). 입력은 성+이름 전체, 출력은 FE `NameCandidate`와 같은 `{name, note}`.
 - 테스트에서 실제 LLM을 부르지 않는다. `get_name_generator`를 가짜 구현으로 바꾼다.

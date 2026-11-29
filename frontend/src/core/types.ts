@@ -39,6 +39,11 @@ export type TrialAccount = { id: string; password: string }
  */
 export interface Store {
   login(id: string, password: string): Promise<{ accountId: string } | null>
+  /**
+   * QR 공용 주소로 들어온 사람에게 계정을 하나 받는다 (서버의 게스트 계정, ADR-007).
+   * 서버가 막아 두었거나 상한이 차면 null. 서버 연결(api/store.ts)만 가지고, 기기 저장(오프라인 시연)에는 없다.
+   */
+  loginAsGuest?(): Promise<{ accountId: string } | null>
   getProfile(accountId: string): Promise<Profile>
   saveProfile(accountId: string, profile: Profile): Promise<void>
   getStamps(accountId: string): Promise<Stamp[]>
