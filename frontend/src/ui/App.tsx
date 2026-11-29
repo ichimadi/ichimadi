@@ -13,6 +13,7 @@ import { isDeep, reduce } from './flow.ts'
 import { Eaves, Sky, ThemeToggle } from './hanok.tsx'
 import { Coach, GUIDES, type GuideKey } from './coach.tsx'
 import { Board, Book, Card, Landing, LoadFailed, Loading, Login, Opening, Partner, Setup, Stamped } from './screens.tsx'
+import { MapScreen } from './map.tsx'
 import { Places, SetNote, SetSeal, Shelf } from './seoul.tsx'
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
@@ -304,6 +305,7 @@ export function App({
           notice={stampNotice}
           onOpen={(set) => dispatch({ type: 'openSet', set })}
           onShelf={() => dispatch({ type: 'toShelf' })}
+          onMap={() => dispatch({ type: 'toMap' })}
         />,
         { orb: true, coach: coach('board') },
       )
@@ -320,6 +322,7 @@ export function App({
           onBack={() => dispatch({ type: 'toBoard' })}
           onOpen={(phrase) => dispatch({ type: 'openPouch', phrase, instant: reducedMotion() })}
           onBook={() => dispatch({ type: 'toBook' })}
+          onMap={() => dispatch({ type: 'toMap' })}
         />,
       )
     case 'shelf':
@@ -328,7 +331,17 @@ export function App({
           stamps={stamps}
           phrases={phrases}
           onOpen={(set) => dispatch({ type: 'toBook', set })}
-          onBack={() => dispatch({ type: 'toBoard' })}
+          onMap={() => dispatch({ type: 'toMap' })}
+          onPouch={() => dispatch({ type: 'toBoard' })}
+        />,
+      )
+    case 'map':
+      return scene(
+        <MapScreen
+          stamps={stamps}
+          phrases={phrases}
+          onPouch={() => dispatch({ type: 'toBoard' })}
+          onBook={() => dispatch({ type: 'toShelf' })}
         />,
       )
     case 'opening':

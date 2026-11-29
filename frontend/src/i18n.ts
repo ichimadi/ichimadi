@@ -82,7 +82,8 @@ export const JA = {
   board: {
     stamps: 'スタンプ',
     lit: (n: number, total: number) => `灯りがともったのは ${n} / ${total}`,
-    tab: 'ひとこと',
+    tab: '福袋',
+    map: 'マップ',
     hint: 'ポクチュモニ（福袋）をタップして、ひとことを開けよう',
     book: 'スタンプ帳',
     done: '通じた',
@@ -115,6 +116,11 @@ export const JA = {
     openBook: (name: string) => `${name}帖を開く`,
     seal: (name: string) => `${name}の印`,
     filled: (name: string, n: number, total: number) => `${name}の印に朱がたまりました ${n} / ${total}`,
+  },
+  map: {
+    hint: '地図の上で、福袋を開けよう',
+    slot: 'マップ',
+    soon: '（準備中）',
   },
   partner: {
     show: 'この画面を相手に見せてください',
