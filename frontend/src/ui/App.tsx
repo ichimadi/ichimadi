@@ -9,7 +9,8 @@ import { firstScreen } from '../core/session.ts'
 import { createEnterGate } from './enterGate.ts'
 import { isDeep, reduce } from './flow.ts'
 import { Eaves, Sky, ThemeToggle } from './hanok.tsx'
-import { Board, Book, Card, LoadFailed, Loading, Login, Opening, Partner, Setup, Stamped } from './screens.tsx'
+import { Coach, GUIDES, type GuideKey } from './coach.tsx'
+import { Board, Book, Card, Landing, LoadFailed, Loading, Login, Opening, Partner, Setup, Stamped } from './screens.tsx'
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
@@ -50,6 +51,10 @@ export function App({
   const [failedLoad, setFailedLoad] = useState<{ accountId: string; message: string } | null>(null)
   /** 저장된 로그인을 되살리거나 QR로 로그인하는 중. 그동안 로그인 폼을 보이지 않는다 (다른 사람이 끼어들지 않게) */
   const [restoring, setRestoring] = useState(() => qrLogin.kind === 'login' || (qrLogin.kind === 'none' && session.load() !== null))
+  /** 첫 화면은 늘 랜딩(「はじめる」). 누르기 전에는 로그인·한마디판을 보이지 않는다 (QR 로그인은 그 뒤에서 이미 진행 중) */
+  const [entered, setEntered] = useState(false)
+  /** 사용법 안내(코치마크). 도장을 처음 정하면 아직 안 본 화면에 들어갈 때마다 한 번씩 */
+  const [tour, setTour] = useState<ReadonlySet<GuideKey>>(new Set())
   const gate = useMemo(() => createEnterGate(() => session.load()), [session])
   const handledQr = useRef<LoginHash | null>(null)
   const pouchOpened = useCallback(() => dispatch({ type: 'pouchOpened' }), [])
@@ -96,15 +101,6 @@ export function App({
       ),
     [outbox],
   )
-
-  const signOut = useCallback(() => {
-    gate.cancel()
-    outbox.stop()
-    session.save(null)
-    setFailedLoad(null)
-    setRestoring(false)
-    dispatch({ type: 'signOut' })
-  }, [session, gate, outbox])
 
   useEffect(
     () =>
@@ -185,16 +181,18 @@ export function App({
    * 모든 화면 공통 무대: 뒤에 하늘, 맨 위에 처마, 오른쪽 위에 낮·밤 토글.
    * 달·해(orb)는 한마디판과 로그인에만. 상대방 화면은 상대가 누르는 화면이라 토글을 두지 않는다
    */
-  const scene = (screen: ReactNode, { orb = false, toggle = true } = {}) => (
+  const scene = (screen: ReactNode, { orb = false, toggle = true, coach = null as ReactNode } = {}) => (
     <>
       <Sky orb={orb} />
       <Eaves />
       {toggle && <ThemeToggle theme={theme} />}
       {screen}
+      {coach}
     </>
   )
 
-  if (failedLoad) return scene(<LoadFailed message={failedLoad.message} onRetry={() => enter(failedLoad.accountId)} onLogout={signOut} />)
+  if (!entered) return scene(<Landing onStart={() => setEntered(true)} />, { orb: true })
+  if (failedLoad) return scene(<LoadFailed message={failedLoad.message} onRetry={() => enter(failedLoad.accountId)} />)
   if (!state) return restoring ? scene(<Loading />) : scene(<Login onSubmit={login} notice={notice} />, { orb: true })
 
   const { accountId, profile, stamps, phrases, screen, stampNotice } = state
@@ -203,11 +201,27 @@ export function App({
     try {
       await store.saveProfile(accountId, next)
       dispatch({ type: 'profileSaved', profile: next })
+      setTour(new Set(Object.keys(GUIDES) as GuideKey[]))
       return null
     } catch (e) {
       return errorMessage(e)
     }
   }
+
+  /** 이 화면의 안내를 아직 안 봤으면 덮어 보인다. 닫으면 다시 나오지 않는다 */
+  const coach = (key: GuideKey) =>
+    tour.has(key) && (
+      <Coach
+        guide={GUIDES[key]}
+        onClose={() =>
+          setTour((t) => {
+            const next = new Set(t)
+            next.delete(key)
+            return next
+          })
+        }
+      />
+    )
 
   switch (screen.kind) {
     case 'setup':
@@ -223,7 +237,7 @@ export function App({
           onOpen={(phrase) => dispatch({ type: 'openPouch', phrase, instant: reducedMotion() })}
           onBook={() => dispatch({ type: 'toBook' })}
         />,
-        { orb: true },
+        { orb: true, coach: coach('board') },
       )
     case 'opening':
       return scene(<Opening onOpened={pouchOpened} />)
@@ -235,6 +249,7 @@ export function App({
           onSaid={() => dispatch({ type: 'said' })}
           onBack={() => dispatch({ type: 'toBoard' })}
         />,
+        { coach: coach('card') },
       )
     case 'partner':
       return scene(
@@ -247,7 +262,7 @@ export function App({
             outbox.add(accountId, screen.phrase.id, at)
           }}
         />,
-        { toggle: false },
+        { toggle: false, coach: coach('partner') },
       )
     case 'stamped':
       return scene(
@@ -259,6 +274,7 @@ export function App({
           onBook={() => dispatch({ type: 'toBook' })}
           onBoard={() => dispatch({ type: 'toBoard' })}
         />,
+        { coach: coach('stamped') },
       )
     case 'book':
       return scene(
@@ -267,8 +283,9 @@ export function App({
           stamps={stamps}
           phrases={phrases}
           onBack={() => dispatch({ type: 'toBoard' })}
-          onLogout={signOut}
+          onTry={(phrase) => dispatch({ type: 'openPouch', phrase, instant: true })}
         />,
+        { coach: coach('book') },
       )
   }
 }
