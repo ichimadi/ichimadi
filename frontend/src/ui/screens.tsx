@@ -503,9 +503,15 @@ export function Partner({ phrase, onOk, onAgain }: { phrase: Phrase; onOk: () =>
       </div>
       <button className="partner-ok" type="button" onClick={onOk}>
         {PARTNER.ok}
+        <span className="partner-ja" lang="ja">
+          {JA.partner.okJa}
+        </span>
       </button>
       <button className="partner-again" type="button" onClick={onAgain}>
         {PARTNER.again}
+        <span className="partner-ja" lang="ja">
+          {JA.partner.againJa}
+        </span>
       </button>
     </main>
   )

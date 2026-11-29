@@ -1136,6 +1136,23 @@ ol {
   box-shadow: 0 3px 0 var(--btn-deep);
 }
 
+/* 상대방 버튼: 한국어 아래 작은 일본어 뜻 (내가 무엇을 받는지 알 수 있게) */
+.partner-ok,
+.partner-again {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.partner-ja {
+  font-family: var(--f-ja);
+  font-size: 0.85rem;
+  font-weight: 700;
+  opacity: 0.75;
+}
+
 .partner-again {
   width: 100%;
   min-height: 60px;
@@ -1549,10 +1566,6 @@ ol {
 }
 
 /* P4 맞춤 한마디: 한마디판의 진입 버튼, 진단 3문항, 결과 카드 (DESIGN.md §6) */
-.recommend-open {
-  margin-top: 4px;
-}
-
 .question {
   display: grid;
   gap: 8px;

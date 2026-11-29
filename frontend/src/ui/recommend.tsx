@@ -1,4 +1,4 @@
-// P4 레벨 진단 · 맞춤 한마디 화면. 한마디판의 「わたしに合う一言」에서만 들어온다 (첫 진입 흐름에는 없다).
+// P4 레벨 진단 · 맞춤 한마디 화면. 도장을 처음 정한 직후에 한 번 들어오고, 결과 뒤 マップ로 간다.
 // 이유 문구는 추천표의 reason_code를 고정 문구로 바꿔 보여 준다. 생성된 글은 화면에 나오지 않는다.
 import { useState } from 'react'
 import type { Phrase, Stamp } from '../core/types.ts'
@@ -12,13 +12,14 @@ type Step = 'basic' | 'words'
  * 진단 2단계. ① 목적·동행(선택) → ② 知ってる韓国語(아는 단어 탭).
  * 레벨은 ② 탭 결과를 묶음별로 세어 규칙이 정한다(core/recommend.ts levelOfProfile, 가짜 단어로 과장 보정)(core/recommend.ts skillOf). 결과는 추천표에서 찾으므로 기다리지 않는다
  */
-export function Check({ onSubmit, onBack }: { onSubmit: (answers: Answers) => void; onBack: () => void }) {
+/** onBack이 없으면(첫 진입) 1단계에 뒤로 가기를 두지 않는다 */
+export function Check({ onSubmit, onBack }: { onSubmit: (answers: Answers) => void; onBack?: () => void }) {
   const [step, setStep] = useState<Step>('basic')
   const [purpose, setPurpose] = useState<Purpose | null>(null)
   const [companion, setCompanion] = useState<Companion | null>(null)
   const [known, setKnown] = useState<number[]>([])
 
-  const back = () => (step === 'basic' ? onBack() : setStep('basic'))
+  const back = () => (step === 'basic' ? onBack?.() : setStep('basic'))
   const toggleWord = (i: number) => setKnown((ks) => (ks.includes(i) ? ks.filter((k) => k !== i) : [...ks, i]))
   const submit = () => {
     if (purpose === null || companion === null) return
@@ -27,9 +28,11 @@ export function Check({ onSubmit, onBack }: { onSubmit: (answers: Answers) => vo
 
   return (
     <main className="page stack check">
-      <button className="link back" type="button" onClick={back}>
-        {step === 'basic' ? JA.check.back : JA.check.prev}
-      </button>
+      {(step === 'words' || onBack) && (
+        <button className="link back" type="button" onClick={back}>
+          {step === 'basic' ? JA.check.back : JA.check.prev}
+        </button>
+      )}
       <p className="label check-step">{JA.check.step(step === 'basic' ? 1 : 2)}</p>
       {step === 'basic' && (
         <>
@@ -97,19 +100,24 @@ export function Recommended({
   onOpen,
   onRetry,
   onBack,
+  onNext,
 }: {
   result: Recommendation
   stamps: Stamp[]
   onOpen: (phrase: Phrase) => void
   onRetry: () => void
   onBack: () => void
+  /** 첫 진입: 뒤로 가기 대신 아래에 「マップへ進む」 */
+  onNext?: () => void
 }) {
   const i = result.level - 1
   return (
     <main className="page stack result">
-      <button className="link back" type="button" onClick={onBack}>
-        {JA.recommend.back}
-      </button>
+      {!onNext && (
+        <button className="link back" type="button" onClick={onBack}>
+          {JA.recommend.back}
+        </button>
+      )}
       <div className="level">
         <p className="label">{JA.recommend.yourLevel}</p>
         <h2 className="level-title">
@@ -144,6 +152,11 @@ export function Recommended({
       <button className="link" type="button" onClick={onRetry}>
         {JA.recommend.retry}
       </button>
+      {onNext && (
+        <button className="btn btn-bottom" type="button" onClick={onNext}>
+          {JA.recommend.toMain}
+        </button>
+      )}
     </main>
   )
 }

@@ -311,7 +311,6 @@ export function App({
           onOpen={(set) => dispatch({ type: 'openSet', set })}
           onShelf={() => dispatch({ type: 'toShelf' })}
           onMap={() => dispatch({ type: 'toMap' })}
-          onRecommend={openCheck}
         />,
         { orb: true, coach: coach('board') },
       )
@@ -354,7 +353,7 @@ export function App({
     case 'check':
       return scene(
         <Check
-          onBack={() => dispatch({ type: 'toBoard' })}
+          onBack={screen.first ? undefined : () => dispatch({ type: 'toBoard' })}
           // 추천표(번들)에서 찾으므로 네트워크를 기다리지 않는다 (ADR-006)
           onSubmit={(answers) => dispatch({ type: 'recommendReady', result: recommend(answers, phrases, RECOMMEND_TABLE) })}
         />,
@@ -367,6 +366,7 @@ export function App({
           onOpen={(phrase) => dispatch({ type: 'openRecommended', phrase })}
           onRetry={openCheck}
           onBack={() => dispatch({ type: 'toBoard' })}
+          onNext={screen.first ? () => dispatch({ type: 'finishFirstCheck' }) : undefined}
         />,
       )
     case 'opening':
