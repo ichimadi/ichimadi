@@ -264,6 +264,7 @@ export function Board({
   notice,
   onOpen,
   onBook,
+  onRecommend,
 }: {
   profile: Profile
   stamps: Stamp[]
@@ -274,6 +275,8 @@ export function Board({
   notice: string | null
   onOpen: (p: Phrase) => void
   onBook: () => void
+  /** P4 「わたしに合う一言」. 창 아래 버튼 하나 (첫 도장 흐름은 그대로) */
+  onRecommend: () => void
 }) {
   const p = bookProgress(stamps, phrases)
   return (
@@ -312,6 +315,9 @@ export function Board({
           )
         })}
       </ol>
+      <button className="btn btn-outline wide recommend-open" type="button" onClick={onRecommend}>
+        {JA.board.recommend}
+      </button>
       <nav className="tabs">
         <span className="tab is-on" aria-current="page">
           {JA.board.tab}
@@ -406,11 +412,24 @@ function Spoken({ ko, kana, className }: { ko: string; kana: string; className: 
 }
 
 /** stamp: 이미 받은 한마디면 그 도장. 카드 맨 위에 받은 시각을 보인다 */
-export function Card({ phrase, stamp, onSaid, onBack }: { phrase: Phrase; stamp?: Stamp; onSaid: () => void; onBack: () => void }) {
+export function Card({
+  phrase,
+  stamp,
+  onSaid,
+  onBack,
+  backLabel = JA.card.back,
+}: {
+  phrase: Phrase
+  stamp?: Stamp
+  onSaid: () => void
+  onBack: () => void
+  /** 맞춤 한마디 결과에서 열었으면 「← おすすめへ」 */
+  backLabel?: string
+}) {
   return (
     <main className="page stack">
       <button className="link back" type="button" onClick={onBack}>
-        {JA.card.back}
+        {backLabel}
       </button>
       {stamp && <p className="card-done">{JA.card.done(formatStampTime(stamp.at))}</p>}
       <section className="say">
@@ -490,7 +509,8 @@ export function Stamped({
           {stamp && ` ・ ${formatStampTime(stamp.at)}`}
         </span>
       </p>
-      <p className="lit-note">{JA.stamped.lit(p.count)}</p>
+      {/* 한마디판 밖(맞춤 한마디의 カフェ 등)은 판의 灯り 수에 들어가지 않는다 */}
+      <p className="lit-note">{phrases.some((ph) => ph.id === phrase.id) ? JA.stamped.lit(p.count) : JA.stamped.extra}</p>
       <div className="stamped-actions">
         <button className="btn" type="button" onClick={onBook}>
           {JA.stamped.toBook}

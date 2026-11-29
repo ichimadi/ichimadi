@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { createApiClient } from './api/client.ts'
 import { createApiNameGenerator } from './api/names.ts'
 import { createApiPhraseSource } from './api/phrases.ts'
+import { createApiRecommender } from './api/recommend.ts'
 import { createStampOutbox, type StampOutbox } from './api/stampOutbox.ts'
 import { createApiStore } from './api/store.ts'
 import { parseLoginHash, type LoginHash } from './core/loginHash.ts'
@@ -11,10 +12,11 @@ import { temporaryNameGenerator } from './core/nameGenerator.ts'
 import { openStorage, type KeyValueStorage } from './core/store.ts'
 import { createTheme } from './core/theme.ts'
 import type { NameGenerator, PhraseSource, Store } from './core/types.ts'
+import type { Recommender } from './core/recommend.ts'
 import { App, type Session } from './ui/App.tsx'
 import './index.css'
 
-export type Mode = { store: Store; outbox: StampOutbox; session: Session; generateNames: NameGenerator; loadPhrases: PhraseSource }
+export type Mode = { store: Store; outbox: StampOutbox; session: Session; generateNames: NameGenerator; loadPhrases: PhraseSource; recommender: Recommender }
 
 /** 기본: 같은 출처의 /api. 로그인 토큰과 받은 한마디는 기기에 남긴다 */
 function apiMode(storage: KeyValueStorage): Mode {
@@ -33,6 +35,7 @@ function apiMode(storage: KeyValueStorage): Mode {
     },
     generateNames: createApiNameGenerator(client, temporaryNameGenerator),
     loadPhrases: createApiPhraseSource(client, storage),
+    recommender: createApiRecommender(client, storage),
   }
 }
 

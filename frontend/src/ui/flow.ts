@@ -1,5 +1,6 @@
 // 화면 흐름. 지금 어느 화면인지는 이 상태 하나가 정한다. 저장은 App이 Store로 하고 결과만 이벤트로 넣는다.
 import type { FirstScreen, Phrase, Profile, Stamp } from '../core/types.ts'
+import type { Recommendation } from '../core/recommend.ts'
 import { firstScreen } from '../core/session.ts'
 import { bookProgress } from '../core/stamps.ts'
 
@@ -7,10 +8,15 @@ export type Screen =
   | { kind: 'setup' }
   | { kind: 'board' }
   | { kind: 'opening'; phrase: Phrase }
-  | { kind: 'card'; phrase: Phrase }
-  | { kind: 'partner'; phrase: Phrase }
+  /** from: 맞춤 한마디(P4) 결과에서 열었으면 그 결과. 카드에서 뒤로 가면 결과로 돌아간다 */
+  | { kind: 'card'; phrase: Phrase; from?: Recommendation }
+  | { kind: 'partner'; phrase: Phrase; from?: Recommendation }
   | { kind: 'stamped'; phrase: Phrase }
   | { kind: 'book'; closed: boolean }
+  /** P4 레벨 진단 3문항 → 고르는 중 → 결과(추천 3개). 한마디판의 버튼으로만 들어온다 (첫 진입 흐름에는 없다) */
+  | { kind: 'check' }
+  | { kind: 'recommending' }
+  | { kind: 'recommended'; result: Recommendation }
 
 /**
  * phrases는 로그인 직후 받아 둔 한마디. 카드는 여기서만 읽으므로 네트워크를 기다리지 않는다.
@@ -44,6 +50,16 @@ export type Event =
   /** 서버가 없는 한마디라고 해서 버린 도장 */
   | { type: 'stampDropped'; accountId: string; phraseId: string; message: string }
   | { type: 'toBoard' }
+  /** 한마디판의 「わたしに合う一言」, 결과 화면의 「もう一度答える」 */
+  | { type: 'openCheck' }
+  /** 진단 답을 보냈다. 결과가 올 때까지 고르는 중 화면 */
+  | { type: 'checkSent' }
+  /** 추천이 왔다. 그 사이에 다른 화면으로 갔으면 무시한다 */
+  | { type: 'recommendReady'; result: Recommendation }
+  /** 결과의 추천 카드를 눌렀다. 복주머니 없이 바로 카드 */
+  | { type: 'openRecommended'; phrase: Phrase }
+  /** 결과에서 연 카드의 「← おすすめへ」 */
+  | { type: 'toResult' }
   | { type: 'toBook' }
   | { type: 'closeBook' }
   | { type: 'openBook' }
@@ -54,15 +70,23 @@ export type Event =
 /** 한마디판보다 깊은 화면. 들어갈 때 브라우저 기록을 하나 쌓아 뒤로 가기가 앱 밖으로 나가지 않게 한다 */
 export const isDeep = (screen: Screen) => screen.kind !== 'setup' && screen.kind !== 'board'
 
-/** 뒤로 가기로 한 단계 돌아갈 화면. 카드→판, 상대방→카드, 도장·도장첩→판 */
+/** 맞춤 한마디 결과에서 왔으면 그 표시를 다음 화면에도 넘긴다 (없으면 칸을 만들지 않는다) */
+const keepFrom = (from: Recommendation | undefined) => (from ? { from } : {})
+
+/** 뒤로 가기로 한 단계 돌아갈 화면. 카드→판(결과에서 왔으면 결과), 상대방→카드, 도장·도장첩·진단→판 */
 function backFrom(s: Screen): Screen {
   switch (s.kind) {
     case 'partner':
-      return { kind: 'card', phrase: s.phrase }
-    case 'opening':
+      return { kind: 'card', phrase: s.phrase, ...keepFrom(s.from) }
     case 'card':
+      return s.from ? { kind: 'recommended', result: s.from } : { kind: 'board' }
+    case 'recommending':
+      return { kind: 'check' }
+    case 'opening':
     case 'stamped':
     case 'book':
+    case 'check':
+    case 'recommended':
       return { kind: 'board' }
     default:
       return s
@@ -100,9 +124,9 @@ export function reduce(state: State, e: Event): State {
     case 'pouchOpened':
       return s.kind === 'opening' ? go({ kind: 'card', phrase: s.phrase }) : state
     case 'said':
-      return s.kind === 'card' ? go({ kind: 'partner', phrase: s.phrase }) : state
+      return s.kind === 'card' ? go({ kind: 'partner', phrase: s.phrase, ...keepFrom(s.from) }) : state
     case 'again':
-      return s.kind === 'partner' ? go({ kind: 'card', phrase: s.phrase }) : state
+      return s.kind === 'partner' ? go({ kind: 'card', phrase: s.phrase, ...keepFrom(s.from) }) : state
     case 'stamped': {
       if (s.kind !== 'partner') return state
       const has = state.stamps.some((st) => st.phraseId === s.phrase.id)
@@ -110,7 +134,17 @@ export function reduce(state: State, e: Event): State {
       return { ...state, stamps, stampNotice: null, screen: { kind: 'stamped', phrase: s.phrase } }
     }
     case 'toBoard':
-      return s.kind === 'card' || s.kind === 'stamped' || s.kind === 'book' ? go({ kind: 'board' }) : state
+      return ['card', 'stamped', 'book', 'check', 'recommending', 'recommended'].includes(s.kind) ? go({ kind: 'board' }) : state
+    case 'openCheck':
+      return s.kind === 'board' || s.kind === 'recommended' ? go({ kind: 'check' }) : state
+    case 'checkSent':
+      return s.kind === 'check' ? go({ kind: 'recommending' }) : state
+    case 'recommendReady':
+      return s.kind === 'recommending' ? go({ kind: 'recommended', result: e.result }) : state
+    case 'openRecommended':
+      return s.kind === 'recommended' ? go({ kind: 'card', phrase: e.phrase, from: s.result }) : state
+    case 'toResult':
+      return s.kind === 'card' && s.from ? go({ kind: 'recommended', result: s.from }) : state
     case 'toBook':
       return s.kind === 'board' || s.kind === 'stamped' ? go({ kind: 'book', closed: false }) : state
     case 'closeBook':

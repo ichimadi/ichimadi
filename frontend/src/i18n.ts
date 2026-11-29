@@ -71,6 +71,7 @@ export const JA = {
     logoutConfirm: 'ログアウトしますか？',
     done: '通じた',
     pending: (n: number) => `保存待ち ${n}件 · 通信が戻ったら自動で保存します`,
+    recommend: 'わたしに合う一言',
   },
   opening: {
     label: '開けています…',
@@ -83,6 +84,7 @@ export const JA = {
     listen: '▶ 音声で聞く',
     reply: '相手はこう返すかも',
     said: '言ってみた！相手に見せる',
+    backToResult: '← おすすめへ',
   },
   partner: {
     show: 'この画面を相手に見せてください',
@@ -92,6 +94,41 @@ export const JA = {
     toBook: 'スタンプ帳を見る',
     toBoard: 'ひとことに戻る',
     lit: (n: number) => `${n}つ目の灯りがともりました`,
+    /** 한마디판 밖(カフェ 등)의 추천 한마디. 한마디판의 灯り 수는 늘지 않는다 */
+    extra: 'おすすめのひとことが通じました',
+  },
+  /** P4 레벨 진단. 선택지 순서가 서버 값(0·1·2)이다 */
+  check: {
+    back: '← ひとことへ',
+    title: 'わたしに合う一言',
+    lead: '3つの質問に答えると、今日のあなたに合うひとことを3つ選びます',
+    hangul: 'ハングルは読めますか？',
+    hangulOptions: ['読めない', '少し', '読める'],
+    korean: '韓国語はどのくらい知っていますか？',
+    koreanOptions: ['ほとんど知らない', 'K-POP・ドラマで少し', '簡単な会話ならできる'],
+    places: '今日行きたいところは？',
+    placesHint: 'いくつでも選べます',
+    /** PLACE_CODES(core/recommend.ts)와 같은 code */
+    place: { hackathon: 'ハッカソン会場', cafe: 'カフェ', convenience: 'コンビニ', transit: '電車・バス・タクシー' } as Record<string, string>,
+    submit: 'ひとことを選んでもらう',
+  },
+  recommend: {
+    busy: 'あなたに合う一言を選んでいます',
+    back: '← ひとことへ',
+    yourLevel: 'あなたのレベル',
+    level: (n: number) => `レベル${n}`,
+    levelName: ['はじめの一歩', 'すこし話せる', '会話にチャレンジ'],
+    levelLead: ['短くて、指さしながら言えるひとことから', '今日行くところで使えるひとことを', '少し長い文や、会話が続くひとことを'],
+    lead: 'カードをタップして、言ってみましょう',
+    /** 서버의 reason_code → 고정 문구. 화면에 생성된 글은 나오지 않는다 */
+    reason: {
+      short_easy: '短くて言いやすい',
+      place_match: '今日行くところで使える',
+      reply_simple: '相手の返事がかんたん',
+      next_step: '少し長い文にチャレンジ',
+    },
+    done: '✓ 通じた',
+    retry: 'もう一度答える',
   },
   book: {
     title: 'イチマディ スタンプ帳',

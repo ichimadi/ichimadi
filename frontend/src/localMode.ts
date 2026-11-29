@@ -4,7 +4,8 @@ import { createStampOutbox } from './api/stampOutbox.ts'
 import { temporaryNameGenerator } from './core/nameGenerator.ts'
 import { createLocalStore, type KeyValueStorage } from './core/store.ts'
 import { TRIAL_ACCOUNTS } from './data/accounts.ts'
-import { PHRASES } from './data/phrases.ts'
+import { PHRASE_POOL, PHRASES } from './data/phrases.ts'
+import { ruleRecommend } from './core/recommend.ts'
 import type { Mode } from './main.tsx'
 
 const SESSION_KEY = 'ichimadi:session'
@@ -36,5 +37,7 @@ export function localMode(storage: KeyValueStorage): Mode {
     },
     generateNames: temporaryNameGenerator,
     loadPhrases: async () => PHRASES,
+    // 오프라인 시연: 서버 없이 같은 규칙으로 고른다 (번들의 모든 카테고리 한마디)
+    recommender: { prepare: () => {}, recommend: async (answers) => ruleRecommend(answers, PHRASE_POOL) },
   }
 }

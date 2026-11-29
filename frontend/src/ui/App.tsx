@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import type { NameGenerator, PhraseSource, Store } from '../core/types.ts'
+import type { Recommender } from '../core/recommend.ts'
 import { errorMessage } from '../api/client.ts'
 import { withPending, type StampOutbox } from '../api/stampOutbox.ts'
 import type { LoginHash } from '../core/loginHash.ts'
@@ -10,6 +11,7 @@ import { createEnterGate } from './enterGate.ts'
 import { isDeep, reduce } from './flow.ts'
 import { Eaves, Sky, ThemeToggle } from './hanok.tsx'
 import { Board, Book, Card, LoadFailed, Loading, Login, Opening, Partner, Setup, Stamped } from './screens.tsx'
+import { Check, Recommended, Recommending } from './recommend.tsx'
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
@@ -31,6 +33,7 @@ export function App({
   qrLogin,
   generateNames,
   loadPhrases,
+  recommender,
   theme,
 }: {
   store: Store
@@ -40,6 +43,8 @@ export function App({
   qrLogin: LoginHash
   generateNames: NameGenerator
   loadPhrases: PhraseSource
+  /** P4 맞춤 한마디. 서버(5초까지) → 안 되면 기기 규칙 */
+  recommender: Recommender
   /** 밤·낮 테마. 상대방 화면을 뺀 모든 화면 오른쪽 위에 토글을 둔다 */
   theme: ThemeControl
 }) {
@@ -199,6 +204,12 @@ export function App({
 
   const { accountId, profile, stamps, phrases, screen, stampNotice } = state
 
+  /** 진단을 열면서 기기 규칙에 쓸 후보를 미리 받아 둔다 (기다리지 않는다) */
+  const openCheck = () => {
+    recommender.prepare()
+    dispatch({ type: 'openCheck' })
+  }
+
   const saveProfile = async (next: typeof profile) => {
     try {
       await store.saveProfile(accountId, next)
@@ -222,8 +233,35 @@ export function App({
           notice={stampNotice}
           onOpen={(phrase) => dispatch({ type: 'openPouch', phrase, instant: reducedMotion() })}
           onBook={() => dispatch({ type: 'toBook' })}
+          onRecommend={openCheck}
         />,
         { orb: true },
+      )
+    case 'check':
+      return scene(
+        <Check
+          onBack={() => dispatch({ type: 'toBoard' })}
+          onSubmit={(answers) => {
+            dispatch({ type: 'checkSent' })
+            recommender
+              .recommend(answers, phrases)
+              .then((result) => dispatch({ type: 'recommendReady', result }))
+              // 401이면 로그인 화면으로 간다(onExpired). 그 밖의 예외는 판으로 돌아간다
+              .catch(() => dispatch({ type: 'toBoard' }))
+          }}
+        />,
+      )
+    case 'recommending':
+      return scene(<Recommending />)
+    case 'recommended':
+      return scene(
+        <Recommended
+          result={screen.result}
+          stamps={stamps}
+          onOpen={(phrase) => dispatch({ type: 'openRecommended', phrase })}
+          onRetry={openCheck}
+          onBack={() => dispatch({ type: 'toBoard' })}
+        />,
       )
     case 'opening':
       return scene(<Opening onOpened={pouchOpened} />)
@@ -233,7 +271,8 @@ export function App({
           phrase={screen.phrase}
           stamp={stamps.find((s) => s.phraseId === screen.phrase.id)}
           onSaid={() => dispatch({ type: 'said' })}
-          onBack={() => dispatch({ type: 'toBoard' })}
+          onBack={() => dispatch(screen.from ? { type: 'toResult' } : { type: 'toBoard' })}
+          backLabel={screen.from ? JA.card.backToResult : JA.card.back}
         />,
       )
     case 'partner':
