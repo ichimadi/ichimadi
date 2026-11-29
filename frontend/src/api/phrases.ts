@@ -24,6 +24,7 @@ const toPhrase = (p: PhraseItem): Phrase => ({
   reply: p.reply,
   replyKana: p.reply_kana,
   replyJa: p.reply_ja,
+  set: p.set_code,
 })
 
 /** 한마디가 하나도 없거나 칸이 빈 것이 있으면 null (카드를 그릴 수 없다) */
@@ -38,11 +39,13 @@ function parseCached(v: unknown): Phrase[] | null {
   return v.every((p) => isRecord(p) && allText(p, PHRASE_KEYS)) ? (v as Phrase[]) : null
 }
 
-export function createApiPhraseSource(client: ApiClient, storage: KeyValueStorage, setCode = 'hackathon'): PhraseSource {
-  const cacheKey = `ichimadi:phrases:${setCode}`
+/** setCode가 null이면 활성 카테고리 전부를 받는다 (P3 서울편: 화면이 set으로 나눈다) */
+export function createApiPhraseSource(client: ApiClient, storage: KeyValueStorage, setCode: string | null = 'hackathon'): PhraseSource {
+  const cacheKey = `ichimadi:phrases:${setCode ?? 'all'}`
+  const path = setCode === null ? '/phrases' : `/phrases?set_code=${encodeURIComponent(setCode)}`
   return async () => {
     try {
-      const phrases = await client.request('GET', `/phrases?set_code=${encodeURIComponent(setCode)}`, { parse: parsePhrases })
+      const phrases = await client.request('GET', path, { parse: parsePhrases })
       storage.setItem(cacheKey, JSON.stringify(phrases))
       return phrases
     } catch (e) {

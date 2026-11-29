@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import type { Animal, NameCandidate, NameGenerator, Phrase, Profile, Stamp } from '../core/types.ts'
 import { errorMessage } from '../api/client.ts'
 import { hangulToKatakana } from '../core/hangulKana.ts'
@@ -7,7 +7,7 @@ import { pairWords } from '../core/pairs.ts'
 import { canSpeak, speakKorean } from '../core/speak.ts'
 import { bookProgress, formatStampTime } from '../core/stamps.ts'
 import { JA, PARTNER } from '../i18n.ts'
-import { Pouch } from './parts.tsx'
+import { Pouch, Tabs } from './parts.tsx'
 import { ANIMALS, Seal } from './stamps.tsx'
 
 /** 저장 결과. 실패하면 보여 줄 문구, 성공하면 null. 실패하면 화면이 다시 누르게 한다. */
@@ -280,6 +280,13 @@ export function Board({
   notice,
   onOpen,
   onBook,
+  onMap,
+  title = JA.appName,
+  onBack,
+  backLabel = JA.seoul.toPlaces,
+  coupon,
+  numbered = true,
+  heard = null,
 }: {
   profile: Profile
   stamps: Stamp[]
@@ -290,11 +297,30 @@ export function Board({
   notice: string | null
   onOpen: (p: Phrase) => void
   onBook: () => void
+  /** マップ 탭 */
+  onMap?: () => void
+  /** P3 서울편: 상황 이름. 기본은 앱 이름 */
+  title?: string
+  /** P3 서울편: 상황 고르기로 돌아간다 */
+  onBack?: () => void
+  /** 뒤로 가기 문구. マップ에서 왔으면 「← マップへ」 */
+  backLabel?: string
+  /** マップ의 제휴 가게로 들어왔으면 그 가게 쿠폰 (창 위) */
+  coupon?: ReactNode
+  /** 창 이름 앞 번호(一 二 …). 순서가 없는 서울편 상황에서는 끈다 */
+  numbered?: boolean
+  /** 한마디 id → 통한 사람 수 (P2 통계). 1명 이상인 창 위에 「n人に通じました」 */
+  heard?: Map<string, number> | null
 }) {
   const p = bookProgress(stamps, phrases)
   return (
     <main className="page board">
-      <h1 className="brand">{JA.appName}</h1>
+      {onBack && (
+        <button className="link back" type="button" onClick={onBack}>
+          {backLabel}
+        </button>
+      )}
+      <h1 className="brand">{title}</h1>
       <p className="lit-count">{JA.board.lit(p.count, p.total)}</p>
       {p.count === 0 && <p className="muted hint">{JA.board.hint}</p>}
       {pending > 0 && (
@@ -307,12 +333,15 @@ export function Board({
           {notice}
         </p>
       )}
+      {coupon}
       <ol className="wall">
         {phrases.map((ph, i) => {
           const got = !!stampOf(stamps, ph.id)
+          const n = heard?.get(ph.id) ?? 0
           return (
             <li key={ph.id}>
               <button className={`win${got ? ' lit' : ''}`} type="button" onClick={() => onOpen(ph)}>
+                {n > 0 && <span className="win-heard">{JA.card.heard(n)}</span>}
                 {got ? (
                   <span role="img" aria-label={JA.board.done}>
                     <Seal animal={profile.animal} name={profile.koreanName} framed decorative />
@@ -320,22 +349,13 @@ export function Board({
                 ) : (
                   <Pouch />
                 )}
-                <span className="win-label">
-                  {windowNo(i)}　{ph.label}
-                </span>
+                <span className="win-label">{numbered ? `${windowNo(i)}　${ph.label}` : ph.label}</span>
               </button>
             </li>
           )
         })}
       </ol>
-      <nav className="tabs">
-        <span className="tab is-on" aria-current="page">
-          {JA.board.tab}
-        </span>
-        <button className="tab" type="button" onClick={onBook}>
-          {JA.board.book}
-        </button>
-      </nav>
+      <Tabs on="pouch" onMap={onMap} onBook={onBook} />
     </main>
   )
 }
@@ -418,20 +438,46 @@ function Spoken({ ko, kana, className }: { ko: string; kana: string; className: 
   )
 }
 
+/** 듣기 버튼이 「再生中」으로 남는 가장 긴 시간. 엔진이 끝을 알리지 않는 기기(일부 iOS)에서도 돌아오게 */
+const SPEAK_MAX_MS = 8000
+
 /** stamp: 이미 받은 한마디면 그 도장. 카드 맨 위에 받은 시각을 보인다 */
-export function Card({ phrase, stamp, onSaid, onBack }: { phrase: Phrase; stamp?: Stamp; onSaid: () => void; onBack: () => void }) {
+export function Card({
+  phrase,
+  stamp,
+  onSaid,
+  onBack,
+  backLabel = JA.card.back,
+}: {
+  phrase: Phrase
+  stamp?: Stamp
+  onSaid: () => void
+  onBack: () => void
+  /** 맞춤 한마디 결과에서 열었으면 「← おすすめへ」 */
+  backLabel?: string
+}) {
+  const [speaking, setSpeaking] = useState(false)
+  useEffect(() => {
+    if (!speaking) return
+    const t = setTimeout(() => setSpeaking(false), SPEAK_MAX_MS)
+    return () => clearTimeout(t)
+  }, [speaking])
+  // iOS는 탭 안에서 바로 speak()를 불러야 소리가 난다. 표시는 그 뒤에 바꾼다
+  const listen = () => {
+    if (speakKorean(phrase.ko, undefined, () => setSpeaking(false))) setSpeaking(true)
+  }
   return (
     <main className="page stack">
       <button className="link back" type="button" onClick={onBack}>
-        {JA.card.back}
+        {backLabel}
       </button>
       {stamp && <p className="card-done">{JA.card.done(formatStampTime(stamp.at))}</p>}
       <section className="say">
         <Spoken ko={phrase.ko} kana={phrase.kana} className="say-ko" />
         <p className="ja">{phrase.ja}</p>
         {canSpeak() && (
-          <button className="speak" type="button" onClick={() => speakKorean(phrase.ko)}>
-            {JA.card.listen}
+          <button className={`speak${speaking ? ' is-on' : ''}`} type="button" aria-pressed={speaking} onClick={listen}>
+            {speaking ? JA.card.playing : JA.card.listen}
           </button>
         )}
       </section>
@@ -464,14 +510,24 @@ export function Partner({ phrase, onOk, onAgain }: { phrase: Phrase; onOk: () =>
       </div>
       <button className="partner-ok" type="button" onClick={onOk}>
         {PARTNER.ok}
+        <span className="partner-ja" lang="ja">
+          {JA.partner.okJa}
+        </span>
       </button>
       <button className="partner-again" type="button" onClick={onAgain}>
         {PARTNER.again}
+        <span className="partner-ja" lang="ja">
+          {JA.partner.againJa}
+        </span>
       </button>
     </main>
   )
 }
 
+/**
+ * phrases: 이 한마디가 속한 상황의 한마디. note가 있으면 「n つ目の灯り」 대신 그 줄(상황 낙관이 차오른 정도)을 보인다.
+ * P3: 위 버튼은 한마디판으로 돌아가기, 아래 버튼은 그 상황의 도장첩
+ */
 export function Stamped({
   phrase,
   profile,
@@ -479,6 +535,7 @@ export function Stamped({
   phrases,
   onBook,
   onBoard,
+  note,
 }: {
   phrase: Phrase
   profile: Profile
@@ -486,6 +543,7 @@ export function Stamped({
   phrases: Phrase[]
   onBook: () => void
   onBoard: () => void
+  note?: ReactNode
 }) {
   const stamp = stampOf(stamps, phrase.id)
   const p = bookProgress(stamps, phrases)
@@ -503,13 +561,13 @@ export function Stamped({
           {stamp && ` ・ ${formatStampTime(stamp.at)}`}
         </span>
       </p>
-      <p className="lit-note">{JA.stamped.lit(p.count)}</p>
+      {note ?? <p className="lit-note">{JA.stamped.lit(p.count)}</p>}
       <div className="stamped-actions">
-        <button className="btn" type="button" onClick={onBook}>
-          {JA.stamped.toBook}
-        </button>
-        <button className="btn btn-outline" type="button" onClick={onBoard}>
+        <button className="btn" type="button" onClick={onBoard}>
           {JA.stamped.toBoard}
+        </button>
+        <button className="btn btn-outline" type="button" onClick={onBook}>
+          {JA.stamped.toBook}
         </button>
       </div>
     </main>
@@ -531,6 +589,9 @@ export function Book({
   phrases,
   onBack,
   onTry,
+  title = JA.book.cover,
+  coverSeal,
+  backLabel = JA.book.back,
 }: {
   profile: Profile
   stamps: Stamp[]
@@ -538,6 +599,11 @@ export function Book({
   onBack: () => void
   /** 아직인 장에서 그 한마디 카드로 바로 간다 */
   onTry: (p: Phrase) => void
+  /** P3: 상황 도장첩 이름 (「カフェ帖」). 기본은 「イチマディ帖」 */
+  title?: string
+  /** P3: 표지 라벨 옆의 큰 상황 낙관. 있으면 라벨의 내 낙관은 뺀다 */
+  coverSeal?: ReactNode
+  backLabel?: string
 }) {
   const p = bookProgress(stamps, phrases)
   /** null = 표지 */
@@ -570,7 +636,7 @@ export function Book({
     return (
       <main className="page stack book">
         <button className="link back" type="button" onClick={onBack}>
-          {JA.book.back}
+          {backLabel}
         </button>
         <div className="book-stage">
           <button className={`tome${opening ? ' is-opening' : ''}`} type="button" onClick={open} aria-label={JA.book.openLabel}>
@@ -581,9 +647,10 @@ export function Book({
               <i />
               <i />
             </span>
+            {coverSeal && <span className="tome-seal">{coverSeal}</span>}
             <span className="tome-label">
-              <span className="tome-title">{JA.book.cover}</span>
-              <Seal animal={profile.animal} name={profile.koreanName} framed decorative />
+              <span className="tome-title">{title}</span>
+              {!coverSeal && <Seal animal={profile.animal} name={profile.koreanName} framed decorative />}
             </span>
             {p.complete && <span className="tome-done">{JA.book.closed}</span>}
           </button>

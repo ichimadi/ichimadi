@@ -1,0 +1,14 @@
+[
+  {"id": "p01", "persona": "20대 여성, K-POP 팬, 4회 이상 재방문, 한글은 조금 읽음, 카페·편의점 투어", "hangul": 1, "korean": 1, "places": ["cafe", "convenience"]},
+  {"id": "p02", "persona": "20대 여성, 첫 방문, 친구와 2박 3일 식도락 여행, 한글 못 읽음", "hangul": 0, "korean": 0, "places": ["cafe"]},
+  {"id": "p03", "persona": "20대 남성, 첫 방문, 대학 친구들과 지하철로 이동, 한글 못 읽음", "hangul": 0, "korean": 0, "places": ["convenience", "transit"]},
+  {"id": "p04", "persona": "20대 여성, 드라마 팬, 2~3회 재방문, 한글 읽음, 카페와 지하철 이동", "hangul": 2, "korean": 1, "places": ["cafe", "transit"]},
+  {"id": "p05", "persona": "30대 커플(여성이 앱 사용), 첫 방문, 3박 4일, 한글 못 읽음", "hangul": 0, "korean": 0, "places": ["cafe", "transit"]},
+  {"id": "p06", "persona": "30대 여성, 4회 이상 재방문, 한국어 공부 중, 간단한 회화 가능", "hangul": 2, "korean": 2, "places": ["cafe", "convenience"]},
+  {"id": "p07", "persona": "40대 여성, 4회 이상 재방문, 드라마로 조금 앎, 한글 조금, 하루 종일 돌아다님", "hangul": 1, "korean": 1, "places": ["cafe", "convenience", "transit"]},
+  {"id": "p08", "persona": "40대 여성, 4회 이상 재방문, 한글 읽음, 드라마로 조금 앎, 편의점 위주", "hangul": 2, "korean": 1, "places": ["convenience"]},
+  {"id": "p09", "persona": "50대 남성, 첫 방문, 한글 못 읽고 한국어 모름, 편의점과 택시", "hangul": 0, "korean": 0, "places": ["convenience", "transit"]},
+  {"id": "p10", "persona": "50대 여성, 4회 이상 재방문, 드라마 팬, 한글은 못 읽음, 카페·편의점", "hangul": 0, "korean": 1, "places": ["cafe", "convenience"]},
+  {"id": "p11", "persona": "40대 남성, 해커톤 심사로 첫 방문, 한글 못 읽음, 행사장만", "hangul": 0, "korean": 0, "places": ["hackathon"]},
+  {"id": "p12", "persona": "30대 남성, 해커톤 참가팀 멘토, 재방문, 한글 조금·K-POP 조금, 행사장과 카페", "hangul": 1, "korean": 1, "places": ["hackathon", "cafe"]}
+]

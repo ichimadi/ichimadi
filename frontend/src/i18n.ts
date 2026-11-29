@@ -15,12 +15,12 @@ export const JA = {
   guide: {
     title: '使い方',
     theme: ['ここで', '昼と夜', 'を切り替え'] as const,
-    window: ['窓をタップすると', 'ひとことカード', 'が開きます'] as const,
+    window: ['窓をタップすると', 'その場面のひとこと', 'が開きます'] as const,
     book: ['集めたハンコは', 'スタンプ帳', 'で見られます'] as const,
     say: ['聞いてから、', '韓国語で相手に', '言ってみましょう'] as const,
     said: ['言ったら押して、', '画面を相手に見せて', 'ください'] as const,
     partnerShow: ['この画面を', '相手に見せて', 'ください'] as const,
-    partnerOk: ['通じたら相手が', '「わかった」', '、伝わらなければ「もう一度」を押します'] as const,
+    partnerOk: ['通じたら相手が', '「わかりました」', '、伝わらなければ「もう一度」を押します'] as const,
     toBook: ['集めたハンコは', 'スタンプ帳', 'で見られます'] as const,
     toBoard: ['次の窓を選ぶなら', 'ひとこと', 'に戻ります'] as const,
     tome: ['表紙をタップして開き、', '左右にめくります', '。'] as const,
@@ -82,7 +82,8 @@ export const JA = {
   board: {
     stamps: 'スタンプ',
     lit: (n: number, total: number) => `灯りがともったのは ${n} / ${total}`,
-    tab: 'ひとこと',
+    tab: '福袋',
+    map: 'マップ',
     hint: 'ポクチュモニ（福袋）をタップして、ひとことを開けよう',
     book: 'スタンプ帳',
     done: '通じた',
@@ -97,17 +98,101 @@ export const JA = {
     meaning: '意味',
     when: '使うとき',
     listen: '▶ 音声で聞く',
+    playing: '♪ 再生中…',
     reply: '相手はこう返すかも',
     said: '言ってみた！相手に見せる',
+    backToResult: '← おすすめへ',
+    /** P2 통계: 이 한마디로 도장을 받은 사람 수 */
+    heard: (n: number) => `${n}人に通じました`,
+  },
+  /** P3 서울편: 상황 고르기, 상황 한마디판, 책장, 상황 도장첩 */
+  seoul: {
+    title: 'ソウル編',
+    lit: (n: number, total: number) => `灯りがともったのは ${n} / ${total}`,
+    hint: '場面を選んで、ひとことを開けよう',
+    toPlaces: '← 場面へ',
+    shelf: 'スタンプ帳',
+    shelfLit: (done: number, total: number) => `完成した帳 ${done} / ${total}`,
+    toShelf: '← 本棚へ',
+    bookTitle: (name: string) => `${name}帖`,
+    openBook: (name: string) => `${name}帖を開く`,
+    seal: (name: string) => `${name}の印`,
+    filled: (name: string, n: number, total: number) => `${name}の印に朱がたまりました ${n} / ${total}`,
+  },
+  /** 지도 (dev, 발표용 확장) */
+  map: {
+    title: '近くのお店',
+    locating: '現在地を探しています…',
+    demo: 'お店をタップすると、そこで使えるひとことが出ます',
+    far: '現在地から遠いため、明洞のあたりを表示しています',
+    unknown: '現在地がわからないため、明洞のあたりを表示しています',
+    toMe: '現在地に戻る',
+    partner: '提携店',
+    shop: 'お店',
+    perk: '特典',
+    close: '閉じる ×',
+    empty: 'この場面のひとことは準備中です',
+    open: (name: string) => `${name}のひとことを開く`,
+    strip: (n: number) => `イチマディ特典のあるお店 ${n}`,
+    plainNote: 'ひとことはどのお店でも使えます',
+    coupon: 'イチマディ特典',
+    locked: 'この場面のひとことが通じると使えます',
+    unlocked: '使えます',
+    showStaff: '店員さんに見せる',
+    backFromStaff: '← 戻る',
+    backToMap: '← マップへ',
   },
   partner: {
     show: 'この画面を相手に見せてください',
+    /** 상대방 버튼(한국어) 아래 작은 일본어 뜻 */
+    okJa: 'わかりました',
+    againJa: 'もう一度',
   },
   stamped: {
     title: '通じた！',
     toBook: 'スタンプ帳を見る',
     toBoard: 'ひとことに戻る',
     lit: (n: number) => `${n}つ目の灯りがともりました`,
+    /** 한마디판 밖(カフェ 등)의 추천 한마디. 한마디판의 灯り 수는 늘지 않는다 */
+    extra: 'おすすめのひとことが通じました',
+  },
+  /** P4 레벨 진단. 선택지 순서가 추천표의 값(0·1·2)이다 */
+  check: {
+    back: '← ひとことへ',
+    title: 'わたしに合う一言',
+    lead: '2つのステップで、今日のあなたに合うひとことを選びます',
+    step: (n: number) => `ステップ ${n} / 2`,
+    prev: '← もどる',
+    next: '次へ',
+    purpose: '韓国に来た目的は？',
+    /** core/recommend.ts PURPOSES 와 같은 code */
+    purposeOptions: { food: 'グルメ・カフェ', shopping: 'ショッピング・コスメ', beauty: '美容・クリニック', kpop: 'K-POP・推し活' },
+    companion: '誰と来ましたか？',
+    /** core/recommend.ts COMPANIONS 와 같은 code */
+    companionOptions: { solo: 'ひとり', pair: '友だち・カップル', family: '家族', group: 'グループ（4人以上）' },
+    wordsTitle: '知ってる韓国語は？',
+    wordsLead: '聞いたことがある言葉を、ぜんぶタップしてください',
+    wordsNone: 'どれも知らない',
+    submit: 'ひとことを選んでもらう',
+  },
+  recommend: {
+    back: '← ひとことへ',
+    toMain: 'マップへ進む',
+    yourLevel: 'あなたのレベル',
+    level: (n: number) => `レベル${n}`,
+    levelName: ['はじめの一歩', 'すこし話せる', '会話にチャレンジ'],
+    levelLead: ['短くて、指さしながら言えるひとことから', '少し長めのひとことにも', '会話が続くひとことを'],
+    lead: '上から順に、カードをタップして言ってみましょう',
+    profile: (p: { known: number }) => `知ってる言葉 ${p.known}個`,
+    /** 추천표의 reason_code → 고정 문구. 화면에 생성된 글은 나오지 않는다 */
+    reason: {
+      short_easy: '短くて言いやすい',
+      place_match: '今日行くところで使える',
+      reply_simple: '相手の返事がかんたん',
+      next_step: '少し長い文にチャレンジ',
+    },
+    done: '✓ 通じた',
+    retry: 'もう一度答える',
   },
   book: {
     title: 'イチマディ スタンプ帳',
@@ -129,6 +214,9 @@ export const JA = {
 }
 
 export const PARTNER = {
+  /** 점원에게 보이는 쿠폰 화면 */
+  couponTitle: '이치마디 쿠폰',
+  couponLead: '한국어로 주문하신 손님이에요. 이 혜택을 부탁드려요',
   lead: '알아들으셨으면 「알아들었어요」, 잘 안 들렸으면 「다시 한 번」을 눌러 주세요',
   ok: '알아들었어요',
   again: '다시 한 번',

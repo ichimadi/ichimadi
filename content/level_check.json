@@ -1,0 +1,16 @@
+{
+  "status": "draft: 가나 표기는 원어민·일본어 검수 전 초안 (ADR-006)",
+  "about": "知ってる韓国語 탭 문항(짧은 표현 10개). tier: warmup(레벨에 안 씀, 관심 신호) / basic(여행 기본) / talk(대화를 잇는 말). 화면 순서는 이 배열 순서다",
+  "words": [
+    { "ko": "안녕하세요", "kana": "アンニョンハセヨ", "tier": "warmup" },
+    { "ko": "맛있어요", "kana": "マシッソヨ", "tier": "basic" },
+    { "ko": "잠깐만요", "kana": "チャムッカンマンニョ", "tier": "talk" },
+    { "ko": "얼마예요?", "kana": "オルマエヨ？", "tier": "basic" },
+    { "ko": "감사합니다", "kana": "カムサハムニダ", "tier": "warmup" },
+    { "ko": "이거 주세요", "kana": "イゴ チュセヨ", "tier": "basic" },
+    { "ko": "천천히요", "kana": "チョンチョニヨ", "tier": "talk" },
+    { "ko": "사랑해요", "kana": "サランヘヨ", "tier": "warmup" },
+    { "ko": "괜찮아요", "kana": "ケンチャナヨ", "tier": "basic" },
+    { "ko": "다시 한번만요", "kana": "タシ ハンボンマンニョ", "tier": "talk" }
+  ]
+}

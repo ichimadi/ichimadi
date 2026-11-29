@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 마이페이지 (도장 모양, 카테고리별 진행도와 받은 도장) */
+        get: operations["get_summary_api_me_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/stamps": {
         parameters: {
             query?: never;
@@ -550,6 +567,108 @@ export interface components {
             /** Phrases */
             phrases: components["schemas"]["PhraseStat"][];
         };
+        /**
+         * SummaryResponse
+         * @example {
+         *       "account_id": "judge01",
+         *       "animal": "tiger",
+         *       "korean_name": "양자",
+         *       "phrase_count": 24,
+         *       "sets": [
+         *         {
+         *           "code": "hackathon",
+         *           "completed": false,
+         *           "count": 1,
+         *           "name_ja": "ハッカソン会場",
+         *           "stamps": [
+         *             {
+         *               "ko": "어떤 앱인가요?",
+         *               "label": "はじめまして",
+         *               "phrase_id": "q1",
+         *               "stamped_at": "2026-11-29T05:00:00Z"
+         *             }
+         *           ],
+         *           "total": 6
+         *         },
+         *         {
+         *           "code": "cafe",
+         *           "completed": false,
+         *           "count": 0,
+         *           "name_ja": "カフェ",
+         *           "stamps": [],
+         *           "total": 6
+         *         }
+         *       ],
+         *       "stamp_count": 1
+         *     }
+         */
+        SummaryResponse: {
+            /** Account Id */
+            account_id: string;
+            animal: components["schemas"]["Animal"] | null;
+            /** Korean Name */
+            korean_name: string | null;
+            /** Stamp Count */
+            stamp_count: number;
+            /** Phrase Count */
+            phrase_count: number;
+            /** Sets */
+            sets: components["schemas"]["SummarySet"][];
+        };
+        /**
+         * SummarySet
+         * @example {
+         *       "code": "hackathon",
+         *       "completed": false,
+         *       "count": 1,
+         *       "name_ja": "ハッカソン会場",
+         *       "stamps": [
+         *         {
+         *           "ko": "어떤 앱인가요?",
+         *           "label": "はじめまして",
+         *           "phrase_id": "q1",
+         *           "stamped_at": "2026-11-29T05:00:00Z"
+         *         }
+         *       ],
+         *       "total": 6
+         *     }
+         */
+        SummarySet: {
+            /** Code */
+            code: string;
+            /** Name Ja */
+            name_ja: string;
+            /** Count */
+            count: number;
+            /** Total */
+            total: number;
+            /** Completed */
+            completed: boolean;
+            /** Stamps */
+            stamps: components["schemas"]["SummaryStamp"][];
+        };
+        /**
+         * SummaryStamp
+         * @example {
+         *       "ko": "어떤 앱인가요?",
+         *       "label": "はじめまして",
+         *       "phrase_id": "q1",
+         *       "stamped_at": "2026-11-29T05:00:00Z"
+         *     }
+         */
+        SummaryStamp: {
+            /** Phrase Id */
+            phrase_id: string;
+            /** Label */
+            label: string;
+            /** Ko */
+            ko: string;
+            /**
+             * Stamped At
+             * Format: date-time
+             */
+            stamped_at: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -735,6 +854,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_summary_api_me_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummaryResponse"];
                 };
             };
             /** @description Unauthorized */
