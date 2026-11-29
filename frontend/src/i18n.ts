@@ -174,7 +174,8 @@ export const JA = {
     submit: 'ひとことを選んでもらう',
   },
   recommend: {
-    back: '← ひとことへ',
+    /** 결과 아래 큰 버튼: 상황 고르기(아래 탭 화면)로 */
+    next: 'ひとことをはじめる',
     yourLevel: 'あなたのレベル',
     level: (n: number) => `レベル${n}`,
     levelName: ['はじめの一歩', 'すこし話せる', '会話にチャレンジ'],

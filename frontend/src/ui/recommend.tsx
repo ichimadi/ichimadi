@@ -108,9 +108,6 @@ export function Recommended({
   const i = result.level - 1
   return (
     <main className="page stack result">
-      <button className="link back" type="button" onClick={onBack}>
-        {JA.recommend.back}
-      </button>
       <div className="level">
         <p className="label">{JA.recommend.yourLevel}</p>
         <h2 className="level-title">
@@ -144,6 +141,10 @@ export function Recommended({
       </ol>
       <button className="link" type="button" onClick={onRetry}>
         {JA.recommend.retry}
+      </button>
+      {/* 결과를 본 다음은 아래 탭 3개가 있는 상황 고르기로 */}
+      <button className="btn btn-bottom" type="button" onClick={onBack}>
+        {JA.recommend.next}
       </button>
     </main>
   )
