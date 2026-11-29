@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Phrase, Stamp } from '../src/core/types.ts'
-import { activeSets, phrasesOf, SEOUL_SETS, setProgress, visiblePhrases } from '../src/core/seoul.ts'
+import { activeSets, phrasesOf, SEOUL_SETS, setProgress, shelfSets, visiblePhrases } from '../src/core/seoul.ts'
 
 const phrase = (id: string, set?: string): Phrase => ({
   id,
@@ -53,4 +53,11 @@ test('상황별 진행도는 그 상황의 도장만 센다. 차오르는 비율
     phrasesOf(phrases, 'convenience').map((x) => x.id),
     ['v1'],
   )
+})
+
+test('책장에는 서울편 상황 뒤 맨 끝에 해커톤 책이 꽂힌다 (해커톤 한마디가 있을 때만, 두 번 꽂지 않는다)', () => {
+  const both = [phrase('q1'), phrase('c1', 'cafe'), phrase('t1', 'transit')]
+  assert.deepEqual(shelfSets(both).map((s) => s.code), ['cafe', 'transit', 'hackathon'])
+  assert.deepEqual(shelfSets([phrase('c1', 'cafe')]).map((s) => s.code), ['cafe'])
+  assert.deepEqual(shelfSets([phrase('q1')]).map((s) => s.code), ['hackathon'])
 })

@@ -592,6 +592,7 @@ export function Book({
   title = JA.book.cover,
   coverSeal,
   backLabel = JA.book.back,
+  green = false,
 }: {
   profile: Profile
   stamps: Stamp[]
@@ -603,6 +604,8 @@ export function Book({
   title?: string
   /** P3: 표지 라벨 옆의 큰 상황 낙관. 있으면 라벨의 내 낙관은 뺀다 */
   coverSeal?: ReactNode
+  /** 해커톤 책은 초록 표지 (책장의 초록 책등과 같다) */
+  green?: boolean
   backLabel?: string
 }) {
   const p = bookProgress(stamps, phrases)
@@ -634,7 +637,7 @@ export function Book({
 
   if (page === null) {
     return (
-      <main className="page stack book">
+      <main className={`page stack book${green ? ' is-venue' : ''}`}>
         <button className="link back" type="button" onClick={onBack}>
           {backLabel}
         </button>
@@ -665,7 +668,7 @@ export function Book({
   const last = page === phrases.length - 1
   return (
     <main
-      className="page stack book"
+      className={`page stack book${green ? ' is-venue' : ''}`}
       onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
       onTouchEnd={(e) => {
         if (touchX === null) return

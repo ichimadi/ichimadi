@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import type { HeardSource, NameGenerator, Phrase, PhraseSource, Stamp, Store } from '../core/types.ts'
-import { phrasesOf, seoulSet, setProgress } from '../core/seoul.ts'
+import { phrasesOf, seoulSet, setProgress, VENUE_SET } from '../core/seoul.ts'
 import { recommend } from '../core/recommend.ts'
 import { RECOMMEND_TABLE } from '../data/recommendations.ts'
 import { errorMessage } from '../api/client.ts'
@@ -353,7 +353,8 @@ export function App({
           backLabel={state.shop ? JA.map.backToMap : undefined}
           coupon={shopCoupon(state.shop, screen.set, stamps, phrases)}
           onOpen={(phrase) => dispatch({ type: 'openPouch', phrase, instant: reducedMotion() })}
-          onBook={() => dispatch({ type: 'toBook' })}
+          // 아래 탭 スタンプ帳은 언제나 책장으로 (지금 상황의 책으로 바로 들어가지 않는다)
+          onBook={() => dispatch({ type: 'toShelf' })}
           onMap={() => dispatch({ type: 'toMap' })}
         />,
       )
@@ -439,6 +440,7 @@ export function App({
           title={JA.seoul.bookTitle(name)}
           coverSeal={<SetSeal code={screen.set} ratio={setProgress(stamps, phrases, screen.set).ratio} label={JA.seoul.seal(name)} />}
           backLabel={JA.seoul.toShelf}
+          green={screen.set === VENUE_SET.code}
           onBack={() => dispatch({ type: 'toShelf' })}
           onTry={(phrase) => dispatch({ type: 'openPouch', phrase, instant: true })}
         />,
