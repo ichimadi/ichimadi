@@ -518,12 +518,15 @@ export function Book({
   phrases,
   onBack,
   onLogout,
+  guest = false,
 }: {
   profile: Profile
   stamps: Stamp[]
   phrases: Phrase[]
   onBack: () => void
   onLogout: () => void
+  /** 게스트 계정은 로그아웃하면 이 도장첩으로 돌아올 수 없다. 확인 문구로 알린다 */
+  guest?: boolean
 }) {
   const p = bookProgress(stamps, phrases)
   /** null = 표지 */
@@ -554,7 +557,7 @@ export function Book({
 
   // 한마디판의 도장첩 링크 옆에 있으면 잘못 누르기 쉬워서 표지 맨 아래에 둔다 (폰을 다음 사람에게 넘길 때)
   const logout = (
-    <button className="link logout" type="button" onClick={() => window.confirm(JA.board.logoutConfirm) && onLogout()}>
+    <button className="link logout" type="button" onClick={() => window.confirm(guest ? JA.board.logoutConfirmGuest : JA.board.logoutConfirm) && onLogout()}>
       {JA.board.logout}
     </button>
   )

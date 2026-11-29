@@ -69,6 +69,7 @@ export const JA = {
     book: 'スタンプ帳',
     logout: 'ログアウト',
     logoutConfirm: 'ログアウトしますか？',
+    logoutConfirmGuest: 'ゲストでログアウトすると、ここまでのハンコには戻れません。ログアウトしますか？',
     done: '通じた',
     pending: (n: number) => `保存待ち ${n}件 · 通信が戻ったら自動で保存します`,
   },
