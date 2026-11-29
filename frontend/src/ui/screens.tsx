@@ -371,7 +371,7 @@ export function Loading() {
 }
 
 /** 로그인 뒤 한마디나 내 정보를 못 받았을 때. 다시 시도하거나 로그아웃한다 */
-export function LoadFailed({ message, onRetry, onLogout }: { message: string; onRetry: () => Promise<void>; onLogout: () => void }) {
+export function LoadFailed({ message, onRetry }: { message: string; onRetry: () => Promise<void> }) {
   const [busy, setBusy] = useState(false)
   async function retry() {
     setBusy(true)
@@ -386,9 +386,6 @@ export function LoadFailed({ message, onRetry, onLogout }: { message: string; on
       </p>
       <button className="btn wide" type="button" disabled={busy} onClick={retry}>
         {busy ? JA.load.busy : JA.load.retry}
-      </button>
-      <button className="link" type="button" disabled={busy} onClick={onLogout}>
-        {JA.board.logout}
       </button>
     </main>
   )
@@ -533,13 +530,14 @@ export function Book({
   stamps,
   phrases,
   onBack,
-  onLogout,
+  onTry,
 }: {
   profile: Profile
   stamps: Stamp[]
   phrases: Phrase[]
   onBack: () => void
-  onLogout: () => void
+  /** 아직인 장에서 그 한마디 카드로 바로 간다 */
+  onTry: (p: Phrase) => void
 }) {
   const p = bookProgress(stamps, phrases)
   /** null = 표지 */
@@ -568,13 +566,6 @@ export function Book({
     setPage(next)
   }
 
-  // 한마디판의 도장첩 링크 옆에 있으면 잘못 누르기 쉬워서 표지 맨 아래에 둔다 (폰을 다음 사람에게 넘길 때)
-  const logout = (
-    <button className="link logout" type="button" onClick={() => window.confirm(JA.board.logoutConfirm) && onLogout()}>
-      {JA.board.logout}
-    </button>
-  )
-
   if (page === null) {
     return (
       <main className="page stack book">
@@ -598,8 +589,6 @@ export function Book({
           </button>
         </div>
         <p className="lit-count">{JA.board.lit(p.count, p.total)}</p>
-        <p className="muted book-hint">{JA.book.open}</p>
-        {logout}
       </main>
     )
   }
@@ -632,7 +621,13 @@ export function Book({
           {ph.ko}
         </p>
         <p className="leaf-ja">{ph.ja}</p>
-        {s && <p className="leaf-time">{formatStampTime(s.at)}</p>}
+        {s ? (
+          <p className="leaf-time">{formatStampTime(s.at)}</p>
+        ) : (
+          <button className="btn leaf-try" type="button" onClick={() => onTry(ph)}>
+            {JA.book.tryIt}
+          </button>
+        )}
       </article>
       {last && p.complete && (
         <div className="complete">

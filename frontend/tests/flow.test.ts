@@ -111,3 +111,9 @@ test('뒤로 가기: 카드→판, 상대방→카드, 도장·도장첩→판. 
     [false, false, true, true, true, true, true],
   )
 })
+
+test('도장첩의 아직인 장에서 그 한마디 카드로 바로 간다', () => {
+  const phrases = [phrase('q1'), phrase('q2')]
+  const inBook = reduce(signedIn(phrases), { type: 'toBook' })
+  assert.deepEqual(reduce(inBook, { type: 'openPouch', phrase: phrases[1], instant: true })?.screen, { kind: 'card', phrase: phrases[1] })
+})

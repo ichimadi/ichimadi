@@ -88,7 +88,8 @@ export function reduce(state: State, e: Event): State {
     case 'profileSaved':
       return s.kind === 'setup' ? { ...state, profile: e.profile, screen: { kind: firstScreen(e.profile) } } : state
     case 'openPouch': {
-      if (s.kind !== 'board') return state
+      // 도장첩의 아직인 장에서도 바로 그 한마디 카드로 간다
+      if (s.kind !== 'board' && s.kind !== 'book') return state
       const id = e.phrase.id
       const seen = state.opened.includes(id) || state.stamps.some((st) => st.phraseId === id)
       return {
