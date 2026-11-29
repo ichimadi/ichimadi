@@ -1,101 +1,91 @@
-// P4 레벨 진단 · 맞춤 한마디. 레벨과 규칙 추천은 서버(backend/app/services/recommendations.py)와 같은 규칙이다.
-// 서버가 5초 안에 답하지 않거나 닿지 않을 때 기기에서 이 규칙으로 대신한다 (ADR-006). 문장은 받은 한마디만 쓴다.
+// P4 레벨 진단 · 맞춤 한마디 (ADR-006).
+// 레벨은 「知ってる韓国語」 탭 결과로 규칙이 정한다. 추천은 content/recommendations.json(추천표)에서 찾기만 한다.
+// 표는 개발할 때 고르고 사람이 확인한 것이다. 앱이 도는 동안에는 LLM도 서버도 부르지 않는다. 문장은 받은 한마디만 쓴다.
 import type { Phrase } from './types.ts'
 
 export type Answer = 0 | 1 | 2
 export type Level = 1 | 2 | 3
 export type ReasonCode = 'short_easy' | 'place_match' | 'reply_simple' | 'next_step'
 
-/** 진단 답. hangul: ハングルは読めますか？ korean: 韓国語はどのくらい知っていますか？ places: 今日行きたいところ (카테고리 code) */
-export type Answers = { hangul: Answer; korean: Answer; places: string[] }
+/** 방문 목적(진단 ①). 지금은 결과에 담아 두기만 한다. 나중에 광고 지면과 장소별 추천에 쓴다 */
+// 선택지는 방한 일본인 지출 근거로 정했다: 식도락 75.1%·쇼핑 71.6%(외래관광객조사 2024), 헬스케어가 카드 지출의 19%(Visa 2024-25), 推し活 12%(NEWT 2025)
+export type Purpose = 'food' | 'shopping' | 'beauty' | 'kpop'
+export const PURPOSES: Purpose[] = ['food', 'shopping', 'beauty', 'kpop']
 
-/** 카테고리(set_code)를 아는 한마디. 추천 후보 */
-export type PoolPhrase = Phrase & { setCode: string }
+/** 동행(진단 ①). 목적처럼 지금은 결과에 담아 두기만 한다. 나중에 음식점·투어·다음 여행 숙소 광고에 쓴다 */
+export type Companion = 'solo' | 'pair' | 'family' | 'group'
+export const COMPANIONS: Companion[] = ['solo', 'pair', 'family', 'group']
 
-/** llm: 서버의 Gemini가 고름, rule: 서버가 규칙으로 고름, local: 서버에 닿지 못해 기기에서 규칙으로 고름 */
+/**
+ * 「知ってる韓国語」 문항의 묶음.
+ * warmup: 누구나 아는 인사(레벨에 안 씀, 관심 신호) · basic: 여행 기본 · talk: 대화를 잇는 말 · decoy: 실제로 없는 말(과장 보정)
+ */
+export type Tier = 'warmup' | 'basic' | 'talk' | 'decoy'
+export type KnownWord = { ko: string; kana: string; tier: Tier }
+
+/** 탭한 단어를 묶음별로 센 값. basic·talk는 가짜 단어 보정 뒤의 값이다 */
+export type Profile = { warmup: number; basic: number; talk: number; decoy: number; known: number }
+
+/** 진단 답. purpose: 韓国に来た目的は？ companion: 誰と来ましたか？ intent: 今日はどのくらい話してみたい？ tapped: 탭한 단어 */
+export type Answers = { purpose: Purpose; companion: Companion; intent: Answer; tapped: KnownWord[] }
+
 export type Recommendation = {
   level: Level
-  items: { phrase: PoolPhrase; reason: ReasonCode }[]
-  source: 'llm' | 'rule' | 'local'
+  purpose: Purpose
+  companion: Companion
+  profile: Profile
+  items: { phrase: Phrase; reason: ReasonCode }[]
 }
 
-/** 진단 3번의 장소. 순서는 서버 카테고리 순서와 같다 */
-export const PLACE_CODES = ['hackathon', 'cafe', 'convenience', 'transit'] as const
-
-const PICK_COUNT = 3
-
-export const levelOf = (hangul: Answer, korean: Answer): Level => {
-  const score = hangul + korean
-  return score <= 1 ? 1 : score === 2 ? 2 : 3
-}
-
-/** 한글 글자 수. 공백·기호는 세지 않는다 */
-export const chars = (text: string) => (text.match(/[가-힣]/g) ?? []).length
-
-/** 부탁(…주세요)이나 질문(…?) */
-const isAsk = (p: Phrase) => {
-  const ko = p.ko.trim()
-  return ko.endsWith('?') || ko.endsWith('주세요')
-}
-
-function median(values: number[]) {
-  if (values.length === 0) return 0
-  const s = [...values].sort((a, b) => a - b)
-  const mid = Math.floor(s.length / 2)
-  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2
-}
-
-/** 작은 것이 먼저. 같으면 다음 칸, 마지막은 원래 순서 */
-function sortKey(level: Level, mid: number, p: PoolPhrase, order: number): number[] {
-  const n = chars(p.ko)
-  const reply = chars(p.reply)
-  // 한글을 못 읽고 한국어도 거의 모르는 여행자: 부탁·질문형을 먼저, 그 안에서 짧고 대답도 짧은 순
-  if (level === 1) return [isAsk(p) ? 0 : 1, 2 * n + reply, order]
-  // 긴 문장, 대답을 듣고 이어 갈 수 있는 질문을 먼저
-  if (level === 3) return [-(n + (p.ko.trim().endsWith('?') ? 2 : 0)), order]
-  return [Math.abs(n - mid), reply, order]
-}
-
-const compare = (a: number[], b: number[]) => {
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i]
-  return 0
-}
-
-function ruleReason(level: Level, p: PoolPhrase, places: string[]): ReasonCode {
-  if (level === 1) return chars(p.reply) <= 6 ? 'reply_simple' : 'short_easy'
-  if (level === 3) return 'next_step'
-  return places.includes(p.setCode) ? 'place_match' : 'short_easy'
-}
-
-/** 규칙 추천: 선택한 장소들에서 번갈아 고르고, 모자라면 나머지에서 채운다 */
-export function ruleRecommend(answers: Answers, pool: PoolPhrase[]): Recommendation {
-  const level = levelOf(answers.hangul, answers.korean)
-  const order = [...new Set(pool.map((p) => p.setCode))]
-  const places = order.filter((code) => answers.places.includes(code))
-  const mid = median(pool.map((p) => chars(p.ko)))
-  const ranked = pool
-    .map((p, i) => ({ p, key: sortKey(level, mid, p, i) }))
-    .sort((a, b) => compare(a.key, b.key))
-    .map((x) => x.p)
-  const picked: PoolPhrase[] = []
-  const queues = places.map((code) => ranked.filter((p) => p.setCode === code))
-  while (picked.length < PICK_COUNT && queues.some((q) => q.length > 0)) {
-    for (const q of queues) {
-      const next = q.shift()
-      if (next && picked.length < PICK_COUNT) picked.push(next)
-    }
+/**
+ * 탭한 단어를 묶음별로 센다. 가짜 단어를 하나 누를 때마다 가장 높은 묶음(talk → basic)에서 하나를 지운다.
+ * known은 화면에 보이는 「知ってる言葉 N個」: 가짜 단어를 뺀 실제 단어 수
+ */
+export function profileOf(tapped: KnownWord[]): Profile {
+  const count = (t: Tier) => tapped.filter((w) => w.tier === t).length
+  let talk = count('talk')
+  let basic = count('basic')
+  const decoy = count('decoy')
+  for (let i = 0; i < decoy; i++) {
+    if (talk > 0) talk--
+    else if (basic > 0) basic--
   }
-  for (const p of ranked) {
-    if (picked.length >= PICK_COUNT) break
-    if (!picked.includes(p)) picked.push(p)
-  }
-  return { level, items: picked.map((phrase) => ({ phrase, reason: ruleReason(level, phrase, places) })), source: 'local' }
+  const warmup = count('warmup')
+  return { warmup, basic, talk, decoy, known: warmup + count('basic') + count('talk') }
 }
 
-/** 진단 답을 받아 추천을 돌려준다. 서버 모드는 api/recommend.ts, 오프라인 시연은 ruleRecommend. main.tsx가 고른다 */
-export type Recommender = {
-  /** 진단 화면을 열 때 부른다. 기기 규칙에 쓸 한마디 목록을 미리 받아 둔다 */
-  prepare(): void
-  /** board: 로그인 때 받은 한마디. 후보 목록을 못 받았을 때 마지막 대비로 쓴다 */
-  recommend(answers: Answers, board: Phrase[]): Promise<Recommendation>
+/**
+ * 레벨 규칙 (LLM 없음). warmup은 쓰지 않는다.
+ * 3: 대화 2개 이상 그리고 여행 기본 2개 이상 · 2: 여행 기본 2개 이상 또는 대화 1개 이상 · 1: 그 밖
+ */
+export function levelOfProfile(p: Profile): Level {
+  if (p.talk >= 2 && p.basic >= 2) return 3
+  if (p.basic >= 2 || p.talk >= 1) return 2
+  return 1
+}
+
+/** 추천표 한 줄. skill은 레벨-1(0·1·2). place는 장소별 추천을 켜면 쓴다. 지금은 모두 null */
+export type TableRow = {
+  skill: number
+  intent: number
+  place: string | null
+  picks: { phrase_id: string; reason_code: string }[]
+}
+
+const REASONS: ReasonCode[] = ['short_easy', 'place_match', 'reply_simple', 'next_step']
+
+/**
+ * 진단 답으로 레벨을 정하고 그 줄을 표에서 찾는다. phrases는 지금 한마디판의 한마디.
+ * 표의 id가 한마디판에 없으면(비활성 등) 그 카드만 뺀다. 줄이 없으면 빈 결과.
+ */
+export function recommend(answers: Answers, phrases: Phrase[], table: TableRow[]): Recommendation {
+  const profile = profileOf(answers.tapped)
+  const level = levelOfProfile(profile)
+  const row = table.find((r) => r.skill === level - 1 && r.intent === answers.intent && r.place === null)
+  const items = (row?.picks ?? []).flatMap((pick) => {
+    const phrase = phrases.find((p) => p.id === pick.phrase_id)
+    const reason = REASONS.find((r) => r === pick.reason_code)
+    return phrase && reason ? [{ phrase, reason }] : []
+  })
+  return { level, purpose: answers.purpose, companion: answers.companion, profile, items }
 }

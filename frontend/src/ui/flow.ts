@@ -13,9 +13,8 @@ export type Screen =
   | { kind: 'partner'; phrase: Phrase; from?: Recommendation }
   | { kind: 'stamped'; phrase: Phrase }
   | { kind: 'book'; closed: boolean }
-  /** P4 레벨 진단 3문항 → 고르는 중 → 결과(추천 3개). 한마디판의 버튼으로만 들어온다 (첫 진입 흐름에는 없다) */
+  /** P4 레벨 진단 2문항 → 결과(추천 1~3개). 한마디판의 버튼으로만 들어온다 (첫 진입 흐름에는 없다) */
   | { kind: 'check' }
-  | { kind: 'recommending' }
   | { kind: 'recommended'; result: Recommendation }
 
 /**
@@ -52,9 +51,7 @@ export type Event =
   | { type: 'toBoard' }
   /** 한마디판의 「わたしに合う一言」, 결과 화면의 「もう一度答える」 */
   | { type: 'openCheck' }
-  /** 진단 답을 보냈다. 결과가 올 때까지 고르는 중 화면 */
-  | { type: 'checkSent' }
-  /** 추천이 왔다. 그 사이에 다른 화면으로 갔으면 무시한다 */
+  /** 진단 답으로 추천표에서 찾은 결과 */
   | { type: 'recommendReady'; result: Recommendation }
   /** 결과의 추천 카드를 눌렀다. 복주머니 없이 바로 카드 */
   | { type: 'openRecommended'; phrase: Phrase }
@@ -80,8 +77,6 @@ function backFrom(s: Screen): Screen {
       return { kind: 'card', phrase: s.phrase, ...keepFrom(s.from) }
     case 'card':
       return s.from ? { kind: 'recommended', result: s.from } : { kind: 'board' }
-    case 'recommending':
-      return { kind: 'check' }
     case 'opening':
     case 'stamped':
     case 'book':
@@ -134,13 +129,11 @@ export function reduce(state: State, e: Event): State {
       return { ...state, stamps, stampNotice: null, screen: { kind: 'stamped', phrase: s.phrase } }
     }
     case 'toBoard':
-      return ['card', 'stamped', 'book', 'check', 'recommending', 'recommended'].includes(s.kind) ? go({ kind: 'board' }) : state
+      return ['card', 'stamped', 'book', 'check', 'recommended'].includes(s.kind) ? go({ kind: 'board' }) : state
     case 'openCheck':
       return s.kind === 'board' || s.kind === 'recommended' ? go({ kind: 'check' }) : state
-    case 'checkSent':
-      return s.kind === 'check' ? go({ kind: 'recommending' }) : state
     case 'recommendReady':
-      return s.kind === 'recommending' ? go({ kind: 'recommended', result: e.result }) : state
+      return s.kind === 'check' ? go({ kind: 'recommended', result: e.result }) : state
     case 'openRecommended':
       return s.kind === 'recommended' ? go({ kind: 'card', phrase: e.phrase, from: s.result }) : state
     case 'toResult':

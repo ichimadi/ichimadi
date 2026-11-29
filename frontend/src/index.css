@@ -1549,3 +1549,32 @@ ol {
     transition: none;
   }
 }
+
+/* P4 진단: 단계 표시, 아는 단어 버튼 */
+.check-step {
+  margin: 0;
+}
+
+.choice.word {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+}
+
+.word-ko {
+  font-family: var(--f-ko-mincho);
+  font-size: 1.05rem;
+}
+
+.word-kana {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--ink-soft, var(--ink));
+}
+
+
+.profile {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+}

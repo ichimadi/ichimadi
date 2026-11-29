@@ -1,0 +1,14 @@
+{
+  "status": "draft: 규칙으로 채운 초안. Gemini 3회 선택 + 사람 확인으로 교체 예정 (ADR-006)",
+  "rows": [
+    { "skill": 0, "intent": 0, "place": null, "picks": [{ "phrase_id": "q1", "reason_code": "short_easy" }] },
+    { "skill": 0, "intent": 1, "place": null, "picks": [{ "phrase_id": "q1", "reason_code": "short_easy" }, { "phrase_id": "q6", "reason_code": "reply_simple" }] },
+    { "skill": 0, "intent": 2, "place": null, "picks": [{ "phrase_id": "q1", "reason_code": "short_easy" }, { "phrase_id": "q6", "reason_code": "reply_simple" }, { "phrase_id": "q3", "reason_code": "next_step" }] },
+    { "skill": 1, "intent": 0, "place": null, "picks": [{ "phrase_id": "q3", "reason_code": "short_easy" }] },
+    { "skill": 1, "intent": 1, "place": null, "picks": [{ "phrase_id": "q3", "reason_code": "short_easy" }, { "phrase_id": "q2", "reason_code": "next_step" }] },
+    { "skill": 1, "intent": 2, "place": null, "picks": [{ "phrase_id": "q3", "reason_code": "short_easy" }, { "phrase_id": "q2", "reason_code": "next_step" }, { "phrase_id": "q5", "reason_code": "reply_simple" }] },
+    { "skill": 2, "intent": 0, "place": null, "picks": [{ "phrase_id": "q2", "reason_code": "next_step" }] },
+    { "skill": 2, "intent": 1, "place": null, "picks": [{ "phrase_id": "q2", "reason_code": "next_step" }, { "phrase_id": "q4", "reason_code": "next_step" }] },
+    { "skill": 2, "intent": 2, "place": null, "picks": [{ "phrase_id": "q2", "reason_code": "next_step" }, { "phrase_id": "q4", "reason_code": "next_step" }, { "phrase_id": "q3", "reason_code": "next_step" }] }
+  ]
+}

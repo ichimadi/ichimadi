@@ -97,30 +97,37 @@ export const JA = {
     /** 한마디판 밖(カフェ 등)의 추천 한마디. 한마디판의 灯り 수는 늘지 않는다 */
     extra: 'おすすめのひとことが通じました',
   },
-  /** P4 레벨 진단. 선택지 순서가 서버 값(0·1·2)이다 */
+  /** P4 레벨 진단. 선택지 순서가 추천표의 값(0·1·2)이다 */
   check: {
     back: '← ひとことへ',
     title: 'わたしに合う一言',
-    lead: '3つの質問に答えると、今日のあなたに合うひとことを3つ選びます',
-    hangul: 'ハングルは読めますか？',
-    hangulOptions: ['読めない', '少し', '読める'],
-    korean: '韓国語はどのくらい知っていますか？',
-    koreanOptions: ['ほとんど知らない', 'K-POP・ドラマで少し', '簡単な会話ならできる'],
-    places: '今日行きたいところは？',
-    placesHint: 'いくつでも選べます',
-    /** PLACE_CODES(core/recommend.ts)와 같은 code */
-    place: { hackathon: 'ハッカソン会場', cafe: 'カフェ', convenience: 'コンビニ', transit: '電車・バス・タクシー' } as Record<string, string>,
+    lead: '2つのステップで、今日のあなたに合うひとことを選びます',
+    step: (n: number) => `ステップ ${n} / 2`,
+    prev: '← もどる',
+    next: '次へ',
+    purpose: '韓国に来た目的は？',
+    /** core/recommend.ts PURPOSES 와 같은 code */
+    purposeOptions: { food: 'グルメ・カフェ', shopping: 'ショッピング・コスメ', beauty: '美容・クリニック', kpop: 'K-POP・推し活' },
+    companion: '誰と来ましたか？',
+    /** core/recommend.ts COMPANIONS 와 같은 code */
+    companionOptions: { solo: 'ひとり', pair: '友だち・カップル', family: '家族', group: 'グループ（4人以上）' },
+    intent: '今日はどのくらい話してみたい？',
+    intentOptions: ['一言だけ', 'いくつか', 'たくさん'],
+    wordsTitle: '知ってる韓国語は？',
+    wordsLead: '聞いたことがある言葉を、ぜんぶタップしてください',
+    wordsNone: 'どれも知らない',
     submit: 'ひとことを選んでもらう',
   },
   recommend: {
-    busy: 'あなたに合う一言を選んでいます',
     back: '← ひとことへ',
     yourLevel: 'あなたのレベル',
     level: (n: number) => `レベル${n}`,
     levelName: ['はじめの一歩', 'すこし話せる', '会話にチャレンジ'],
-    levelLead: ['短くて、指さしながら言えるひとことから', '今日行くところで使えるひとことを', '少し長い文や、会話が続くひとことを'],
-    lead: 'カードをタップして、言ってみましょう',
-    /** 서버의 reason_code → 고정 문구. 화면에 생성된 글은 나오지 않는다 */
+    levelLead: ['短くて、指さしながら言えるひとことから', '少し長めのひとことにも', '会話が続くひとことを'],
+    lead: '上から順に、カードをタップして言ってみましょう',
+    leadOne: 'これだけ言えればOK。カードをタップして言ってみましょう',
+    profile: (p: { known: number }) => `知ってる言葉 ${p.known}個`,
+    /** 추천표의 reason_code → 고정 문구. 화면에 생성된 글은 나오지 않는다 */
     reason: {
       short_easy: '短くて言いやすい',
       place_match: '今日行くところで使える',
