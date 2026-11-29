@@ -500,6 +500,63 @@
           }
         ]
       }
+    },
+    "/api/recommendations": {
+      "post": {
+        "tags": [
+          "recommendations"
+        ],
+        "summary": "레벨 진단과 맞춤 한마디 3개 (P4)",
+        "description": "진단 답(한글·한국어·장소)으로 레벨을 규칙으로 정하고, 검수된 활성 한마디 중 3개를 고른다. LLM 은 후보 id 와 이유 코드만 고르며, 실패하면 규칙으로 골라 항상 200 (source=rule).",
+        "operationId": "recommend_api_recommendations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -960,6 +1017,124 @@
             "korean_name": ""
           }
         ]
+      },
+      "RecommendationRequest": {
+        "properties": {
+          "hangul": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Hangul"
+          },
+          "korean": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Korean"
+          },
+          "places": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Places"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hangul",
+          "korean"
+        ],
+        "title": "RecommendationRequest",
+        "examples": [
+          {
+            "hangul": 0,
+            "korean": 1,
+            "places": [
+              "cafe",
+              "transit"
+            ]
+          }
+        ]
+      },
+      "RecommendationResponse": {
+        "properties": {
+          "level": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Level"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendedItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "llm",
+              "rule"
+            ],
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level",
+          "items",
+          "source"
+        ],
+        "title": "RecommendationResponse",
+        "examples": [
+          {
+            "items": [
+              {
+                "phrase": {
+                  "id": "cafe4",
+                  "ja": "店内で飲んでいきます",
+                  "kana": "マシゴ カルケヨ",
+                  "ko": "마시고 갈게요",
+                  "label": "店内で",
+                  "reply": "네, 머그컵에 드릴게요",
+                  "reply_ja": "はい、マグカップでお出しします",
+                  "reply_kana": "ネ、モグコベ ドゥリルケヨ",
+                  "set_code": "cafe",
+                  "when": "店内か持ち帰りか聞かれたとき"
+                },
+                "reason_code": "short_easy"
+              }
+            ],
+            "level": 1,
+            "source": "llm"
+          }
+        ]
+      },
+      "RecommendedItem": {
+        "properties": {
+          "phrase": {
+            "$ref": "#/components/schemas/PhraseItem"
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "short_easy",
+              "place_match",
+              "reply_simple",
+              "next_step"
+            ],
+            "title": "Reason Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phrase",
+          "reason_code"
+        ],
+        "title": "RecommendedItem"
       },
       "SetProgress": {
         "properties": {
