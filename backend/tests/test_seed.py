@@ -27,7 +27,15 @@ def test_seed_idempotent(db, tmp_path):
     first = snapshot(db)
     assert seed(db, path) == (7, 30)
     assert snapshot(db) == first
-    sizes = {"hackathon": 6, "sight": 5, "cafe": 4, "shopping": 4, "food": 4, "convenience": 3, "transit": 4}
+    sizes = {
+        "hackathon": 6,
+        "sight": 5,
+        "cafe": 4,
+        "shopping": 4,
+        "food": 4,
+        "convenience": 3,
+        "transit": 4,
+    }
     for order, (code, size) in enumerate(sizes.items()):
         category = db.get(PhraseSet, code)
         assert category.is_active and category.sort_order == order
