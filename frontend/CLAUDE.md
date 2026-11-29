@@ -54,9 +54,9 @@ npm run qr -- --base-url <url> --accounts-file <path>   # 같은 형식(id:passw
 
 ## 구조
 
-- `src/api/`: 서버 연결. `client.ts`(fetch 감싸개: `/api`, Bearer 토큰, 시간 제한, `ApiError`), `store.ts`(`Store` 구현), `names.ts`(이름 후보, 안 되면 임시 규칙), `phrases.ts`(한마디 받기·캐시), `stampOutbox.ts`(도장 보낼 큐), `recommend.ts`(P4 맞춤 한마디, 5초 넘으면 기기 규칙), `schema.d.ts`(생성된 타입)
-- `src/core/`: 로직 (기기 저장 `store.ts`, 처음 화면 `session.ts`, 이름 후보 임시 규칙 `names.ts`, 도장첩 `stamps.ts`, 듣기 `speak.ts`, P4 레벨·규칙 추천 `recommend.ts`(서버 규칙과 같은 결과, ADR-006)). 화면 코드 없음
+- `src/api/`: 서버 연결. `client.ts`(fetch 감싸개: `/api`, Bearer 토큰, 시간 제한, `ApiError`), `store.ts`(`Store` 구현), `names.ts`(이름 후보, 안 되면 임시 규칙), `phrases.ts`(한마디 받기·캐시), `stampOutbox.ts`(도장 보낼 큐), `schema.d.ts`(생성된 타입)
+- `src/core/`: 로직 (기기 저장 `store.ts`, 처음 화면 `session.ts`, 이름 후보 임시 규칙 `names.ts`, 도장첩 `stamps.ts`, 듣기 `speak.ts`, P4 레벨 규칙·추천표 조회 `recommend.ts`(서버·LLM 호출 없음, ADR-006)). 화면 코드 없음
 - `src/ui/`: 화면. 화면 상태는 `flow.ts`의 리듀서 하나로 관리. 저장소에 직접 닿지 않고 `Store`로만 저장한다. 한마디는 로그인 때 받은 목록을 props로 받는다
-- `src/data/`: 오프라인 시연용 한마디(`content/phrases.json`)와 체험 계정(`.env.local`), 한자 한국음 표
+- `src/data/`: 오프라인 시연용 한마디(`content/phrases.json`)와 체험 계정(`.env.local`), 한자 한국음 표, P4 추천표(`content/recommendations.json`)·단어 문항(`content/level_check.json`)
 - 디자인(색·글꼴·한옥 요소·밤/낮 테마)은 **[DESIGN.md](DESIGN.md)**를 따른다. 테마 저장은 `src/core/theme.ts`, 한옥 그림은 `src/ui/hanok.tsx`
 - `main.tsx`가 모드를 고른다. 기본은 서버 모드(`src/api/`), `VITE_STORE=local`이면 `localMode.ts`(기기 저장 + 체험 계정 + 번들 한마디)를 따로 불러온다. 서버 모드 빌드에는 체험 계정과 한마디가 들어가지 않는다

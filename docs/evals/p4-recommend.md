@@ -1,8 +1,10 @@
 # P4 맞춤 한마디 eval: Gemini 선택 vs 규칙 기반
 
 - 날짜: 2026-11-29 (코드 프리즈 당일)
-- 대상: `POST /api/recommendations`의 추천 부분 ([ADR-006](../adr/ADR-006-p4-recommend-llm-select-with-rule-fallback.md))
-- 원자료: [`backend/evals/p4_recommend/results.json`](../../backend/evals/p4_recommend/results.json) · 케이스: [`cases.json`](../../backend/evals/p4_recommend/cases.json) · 실행 코드: [`run.py`](../../backend/evals/p4_recommend/run.py)
+- 대상: 처음 설계였던 `POST /api/recommendations`(요청마다 Gemini가 고름)의 추천 부분
+- 원자료: [`backend/evals/p4_recommend/results.json`](../../backend/evals/p4_recommend/results.json) · 케이스: [`cases.json`](../../backend/evals/p4_recommend/cases.json) · 실행 코드는 커밋 `ba572e4`의 `backend/evals/p4_recommend/run.py`
+
+> **설계가 바뀌었다 ([ADR-006](../adr/ADR-006-p4-word-check-and-recommend-table.md)).** 이 eval 뒤에 런타임 LLM 추천을 빼고, 미리 정해 사람이 확인한 추천표를 FE가 읽는 방식으로 바꿨다. 아래 결과는 그 결정의 근거로 남긴다. 특히 해석 2(레벨1 관광객에게 「여기 앉으세요」를 고름)와 4(같은 입력 3회 일관성 0.71)가 "사람이 확인한 표"를 고른 이유다.
 - 후보 풀: 활성 한마디 24개(`hackathon`·`cafe`·`convenience`·`transit` 각 6개, PR #11 기준)
 
 ## 요약 (발표용)
