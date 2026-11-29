@@ -1,0 +1,31 @@
+{
+  "name": "ichimadi-frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "qr": "node scripts/make-qr-cards.mjs",
+    "qr:guest": "node scripts/make-guest-qr.mjs",
+    "api:types": "openapi-typescript ../docs/api/openapi.json -o src/api/schema.d.ts"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "openapi-typescript": "7.13.0",
+    "qrcode": "1.5.4",
+    "typescript": "~5.8.3",
+    "vite": "^6.3.5"
+  },
+  "engines": {
+    "node": ">=23.6"
+  }
+}
